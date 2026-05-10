@@ -9,7 +9,8 @@ loader.inflector.inflect(
   "api_connection_error" => "APIConnectionError",
   "api_timeout_error" => "APITimeoutError",
   "api_status_error" => "APIStatusError",
-  "api_response_error" => "APIResponseError"
+  "api_response_error" => "APIResponseError",
+  "v2024_11_05" => "V2024_11_05"
 )
 # Collapse organizational sub-directories so files inside them define
 # constants in the parent namespace. Public API stays flat — callers

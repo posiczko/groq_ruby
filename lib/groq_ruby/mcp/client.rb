@@ -23,10 +23,12 @@ module GroqRuby
       #
       # @param config [ServerConfig]
       # @param request_timeout [Numeric] seconds to wait for any single response
+      # @param protocol [Object] protocol object selecting an MCP spec year
+      #   (defaults to {Protocol.default})
       # @return [Client]
-      def self.connect(config, request_timeout: DEFAULT_REQUEST_TIMEOUT)
+      def self.connect(config, request_timeout: DEFAULT_REQUEST_TIMEOUT, protocol: Protocol.default)
         transport = Transports::Stdio.spawn(config)
-        new(transport, request_timeout: request_timeout).tap(&:initialize_session)
+        new(transport, request_timeout: request_timeout, protocol: protocol).tap(&:initialize_session)
       end
 
       # @return [String, nil] the server-reported name, populated after handshake
@@ -35,12 +37,16 @@ module GroqRuby
       attr_reader :server_version
       # @return [Hash] the server's advertised capabilities
       attr_reader :server_capabilities
+      # @return [Object] the protocol object in use
+      attr_reader :protocol
 
       # @param transport [Transport]
       # @param request_timeout [Numeric]
-      def initialize(transport, request_timeout: DEFAULT_REQUEST_TIMEOUT)
+      # @param protocol [Object] protocol object selecting an MCP spec year
+      def initialize(transport, request_timeout: DEFAULT_REQUEST_TIMEOUT, protocol: Protocol.default)
         @transport = transport
         @request_timeout = request_timeout
+        @protocol = protocol
         @next_id = 0
         @id_mutex = Mutex.new
         @pending = {}
@@ -52,11 +58,9 @@ module GroqRuby
       # {.connect}; safe to call again to re-handshake.
       # @return [Hash] the server's response payload
       def initialize_session
-        result = request("initialize", {
-          protocolVersion: PROTOCOL_VERSION,
-          capabilities: {},
-          clientInfo: {name: "groq_ruby", version: GroqRuby::VERSION}
-        })
+        result = request("initialize", @protocol.initialize_params(
+          client_info: {name: "groq_ruby", version: GroqRuby::VERSION}
+        ))
         info = result["serverInfo"] || {}
         @server_name = info["name"]
         @server_version = info["version"]

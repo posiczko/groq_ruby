@@ -131,6 +131,18 @@ module GroqRuby
       def self.parse: ((Hash[untyped, untyped] | String) input) -> Array[ServerConfig]
     end
 
+    module Protocol
+      def self.for: (String version) -> untyped
+      def self.default: () -> untyped
+      def self.registry: () -> Hash[String, untyped]
+
+      class V2024_11_05
+        VERSION: String
+        def version: () -> String
+        def initialize_params: (client_info: Hash[Symbol, String]) -> Hash[Symbol, untyped]
+      end
+    end
+
     class Tool
       attr_reader name: String
       attr_reader description: String?
@@ -159,9 +171,10 @@ module GroqRuby
       attr_reader server_name: String?
       attr_reader server_version: String?
       attr_reader server_capabilities: Hash[String, untyped]
+      attr_reader protocol: untyped
 
-      def self.connect: (ServerConfig, ?request_timeout: Numeric) -> Client
-      def initialize: (untyped transport, ?request_timeout: Numeric) -> void
+      def self.connect: (ServerConfig, ?request_timeout: Numeric, ?protocol: untyped) -> Client
+      def initialize: (untyped transport, ?request_timeout: Numeric, ?protocol: untyped) -> void
       def initialize_session: () -> Hash[String, untyped]
       def tools_list: () -> Array[Tool]
       def tools_call: (name: String, ?arguments: Hash[untyped, untyped]) -> Hash[String, untyped]
