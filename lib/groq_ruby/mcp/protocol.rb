@@ -27,7 +27,10 @@ module GroqRuby
 
       # @return [Hash{String => Class}]
       def self.registry
-        {V2024_11_05::VERSION => V2024_11_05}
+        {
+          V2024_11_05::VERSION => V2024_11_05,
+          V2025_11_25::VERSION => V2025_11_25
+        }
       end
     end
   end

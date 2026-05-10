@@ -52,6 +52,16 @@ explicit discussion:
   feature. The bridge speaks JSON-RPC 2.0 to MCP servers and converts
   their tools to OpenAI-shaped function tools. Don't suggest adding a
   request-side `mcp_servers:` parameter — Groq's API doesn't accept one.
+- **MCP transports are pluggable; protocol versions are pluggable.**
+  `Transports::Stdio` (child process) and `Transports::HttpStreamable`
+  (single HTTPS endpoint) are siblings. `Protocol::V2024_11_05` and
+  `Protocol::V2025_11_25` are sibling protocol objects, each owning the
+  `initialize` payload shape and the version string. `Client.connect`
+  dispatches both transport and default protocol off the config class
+  (`ServerConfig` → stdio + V2024_11_05, `HttpServerConfig` → HTTP +
+  V2025_11_25); both are overridable via the `protocol:` kwarg. Don't
+  consolidate transports into the Client or push protocol-version
+  choice up to a global constant — per-instance is the design.
 
 ## Layout
 
@@ -62,7 +72,9 @@ explicit discussion:
 - `lib/groq_ruby/resources/{chat,audio}/*.rb` and `lib/groq_ruby/resources/*.rb` — one class per API surface.
 - `lib/groq_ruby/models/{chat,audio,embeddings,files,batches}/*.rb` — collapsed → `GroqRuby::Models::*`.
 - `lib/groq_ruby/streaming/*.rb` — SSE adapter (`event_stream_parser`) + `ChunkStream` enumerable.
-- `lib/groq_ruby/mcp/*.rb` — MCP client, bridge, transports, error families (collapsed). `MCP::PROTOCOL_VERSION` lives in `mcp.rb`.
+- `lib/groq_ruby/mcp/*.rb` — MCP client, bridge, transports, protocol objects, error families (collapsed). `MCP::PROTOCOL_VERSION` lives in `mcp.rb` (kept for backward compat — points at the V2024_11_05 wire string).
+- `lib/groq_ruby/mcp/transports/{stdio,http_streamable}.rb` — one transport per file.
+- `lib/groq_ruby/mcp/protocol/{v2024_11_05,v2025_11_25}.rb` — versioned protocol objects under `MCP::Protocol::*`. Class names contain underscores deliberately (mirroring the wire format) and carry an inline `rubocop:disable` for `Naming/ClassAndModuleCamelCase`.
 - `sig/groq_ruby.rbs` — public-API RBS sigs. Keep in sync when adding public API.
 - `test/**/test_*.rb` — Minitest. Real network calls are forbidden — every HTTP test stubs via WebMock; every MCP test uses `test/support/fake_mcp_transport.rb`.
 - `examples/*.rb` — runnable scripts. Each starts with `require "bundler/setup"; require "groq_ruby"`.
@@ -99,5 +111,16 @@ explicit discussion:
   `Bridge` if the LLM should be able to use it through chat
   completions. Probe optional capabilities gracefully (catch
   `JsonRpcError` / `-32601`).
+- New MCP transport → add a class under
+  `lib/groq_ruby/mcp/transports/` that `include Transport` (so
+  `send_message`/`on_message`/`stop` are mandatory) + a sibling config
+  class (`<Name>ServerConfig`) at `lib/groq_ruby/mcp/`. Wire the
+  dispatch in `Client.build_transport` / `Client.default_protocol_for`.
+- New MCP protocol version → add a class under
+  `lib/groq_ruby/mcp/protocol/` (filename uses the wire format, e.g.
+  `v2025_11_25.rb` → `Protocol::V2025_11_25`) and register it in
+  `Protocol.registry`. Add a Zeitwerk inflection in `lib/groq_ruby.rb`.
+  Carry the `rubocop:disable Naming/ClassAndModuleCamelCase` inline on
+  the class.
 - New public method → add a YARD `@param`/`@return`/`@raise` and
   update `sig/groq_ruby.rbs`.

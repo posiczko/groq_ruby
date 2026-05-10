@@ -18,17 +18,39 @@ module GroqRuby
     class Client
       DEFAULT_REQUEST_TIMEOUT = 30.0
 
-      # Connect to a server via the default stdio transport and complete
-      # the initialize handshake. Caller must call {#stop} when done.
+      # Connect to a server and complete the initialize handshake. The
+      # transport is chosen by config type — {ServerConfig} → stdio,
+      # {HttpServerConfig} → HTTP Streamable. Caller must call {#stop}
+      # when done.
       #
-      # @param config [ServerConfig]
+      # @param config [ServerConfig, HttpServerConfig]
       # @param request_timeout [Numeric] seconds to wait for any single response
-      # @param protocol [Object] protocol object selecting an MCP spec year
-      #   (defaults to {Protocol.default})
+      # @param protocol [Object, nil] protocol object selecting an MCP spec
+      #   year. If `nil`, a sensible default is picked from the config type
+      #   (stdio → 2024-11-05, HTTP → 2025-11-25).
       # @return [Client]
-      def self.connect(config, request_timeout: DEFAULT_REQUEST_TIMEOUT, protocol: Protocol.default)
-        transport = Transports::Stdio.spawn(config)
+      def self.connect(config, request_timeout: DEFAULT_REQUEST_TIMEOUT, protocol: nil)
+        protocol ||= default_protocol_for(config)
+        transport = build_transport(config, protocol)
         new(transport, request_timeout: request_timeout, protocol: protocol).tap(&:initialize_session)
+      end
+
+      # @api private
+      def self.build_transport(config, protocol)
+        case config
+        when HttpServerConfig
+          Transports::HttpStreamable.start(config, protocol_version: protocol.version)
+        else
+          Transports::Stdio.spawn(config)
+        end
+      end
+
+      # @api private
+      def self.default_protocol_for(config)
+        case config
+        when HttpServerConfig then Protocol::V2025_11_25.new
+        else Protocol::V2024_11_05.new
+        end
       end
 
       # @return [String, nil] the server-reported name, populated after handshake

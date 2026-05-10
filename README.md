@@ -8,7 +8,8 @@ shape: typed response objects, single-purpose resource classes, internal
 `dry-monads` `Result` pipelines, and request validation via
 `dry-schema`. Streaming chat completions are supported via Server-Sent
 Events. A built-in [MCP](https://modelcontextprotocol.io) client lets you
-wire one or more MCP servers into a Groq chat completion as tools.
+wire one or more MCP servers — local stdio processes or remote HTTP
+endpoints — into a Groq chat completion as tools.
 
 This gem is **not** an official Groq product. The wire protocol it
 implements and the API surface it mirrors come from the publicly
@@ -240,8 +241,9 @@ client.batches.cancel(batch.id)
 
 ## MCP — Model Context Protocol
 
-`groq_ruby` ships with a stdio MCP client, so a Groq agent can use tools
-exposed by any MCP-compatible server (filesystem, web, custom tooling).
+`groq_ruby` ships with stdio and HTTP Streamable MCP clients, so a Groq
+agent can use tools exposed by any MCP-compatible server — local
+processes (filesystem, custom tooling) or remote HTTPS endpoints.
 Coverage matches what host applications like Claude Desktop surface:
 
 | MCP capability          | Coverage                                                                                                                                                                             |
@@ -257,39 +259,66 @@ empty for that server.
 
 ### Configuring servers
 
-Build `ServerConfig` directly, or load from the same JSON shape Claude
-Desktop uses (`mcpServers` block). The Claude Desktop adapter expands
-`${VAR}` references against each server's `env` block first, then the
-process's `ENV`, and raises on unresolved references.
+Two transports are available — pick by config class:
+
+- `ServerConfig` → **stdio**, child process launched locally.
+- `HttpServerConfig` → **HTTP Streamable**, single HTTPS endpoint
+  (the transport defined for MCP 2025-03-26+ and required by 2025-11-25).
 
 ```ruby
-# (a) direct
-config = GroqRuby::MCP::ServerConfig.new(
+# (a) stdio — local process
+fs = GroqRuby::MCP::ServerConfig.new(
   name: "fs",
   command: "npx",
   args: ["-y", "@modelcontextprotocol/server-filesystem", "/Users/me/docs"]
 )
 
-# (b) load Claude Desktop JSON
+# (b) HTTP — remote endpoint, headers carry auth
+remote = GroqRuby::MCP::HttpServerConfig.new(
+  name: "spectrum-ferret",
+  url: "https://mcp-staging.spectrumferret.com/mcp",
+  headers: {"Authorization" => "Bearer #{ENV.fetch("SF_TOKEN")}"}
+)
+
+bridge = GroqRuby::MCP::Bridge.new([fs, remote])  # mix freely
+```
+
+Or load the same JSON shape Claude Desktop uses (`mcpServers` block) for
+stdio servers — the adapter expands `${VAR}` references against each
+server's `env` block first, then the process's `ENV`, and raises on
+unresolved references.
+
+```ruby
 configs = GroqRuby::MCP::ClaudeDesktopConfig.load(
   "~/Library/Application Support/Claude/claude_desktop_config.json"
 )
 bridge = GroqRuby::MCP::Bridge.new(configs)
-
-# (c) parse an in-memory hash (e.g. for a private server with a PAT)
-configs = GroqRuby::MCP::ClaudeDesktopConfig.parse({
-  "mcpServers" => {
-    "spectrum-ferret-staging" => {
-      "command" => "npx",
-      "args" => [
-        "-y", "mcp-remote@latest", "https://mcp-staging.spectrumferret.com",
-        "--header", "Authorization: Bearer ${SF_PAT}"
-      ],
-      "env" => {"SF_PAT" => ENV.fetch("SF_PAT")}
-    }
-  }
-})
 ```
+
+#### Picking a protocol version
+
+Each `Client` carries a `Protocol` object that selects an MCP spec year.
+Defaults are sensible for each transport:
+
+| Transport          | Default protocol  |
+|--------------------|-------------------|
+| `ServerConfig`     | `Protocol::V2024_11_05` |
+| `HttpServerConfig` | `Protocol::V2025_11_25` |
+
+Override per-client when you need to:
+
+```ruby
+mcp = GroqRuby::MCP::Client.connect(
+  config,
+  protocol: GroqRuby::MCP::Protocol::V2024_11_05.new
+)
+
+mcp.protocol.version  # => "2024-11-05"
+```
+
+`GroqRuby::MCP::Protocol.for("2025-11-25")` returns the matching class
+(or `nil` for unknown versions); `Protocol.default` returns the
+conservative default (`V2024_11_05`).
 
 ### Direct usage
 
@@ -321,7 +350,7 @@ mcp.stop
 
 `Bridge` does three things at construction:
 
-1. spawns each `ServerConfig`'s child process via stdio,
+1. opens a transport for each config (stdio child process for `ServerConfig`, HTTPS connection for `HttpServerConfig`),
 2. runs the MCP `initialize` handshake and asks each server for its tool list,
 3. indexes those tools by namespaced name `<server>__<tool>` so collisions across servers are impossible.
 
@@ -443,7 +472,7 @@ Hierarchy:
 | `GroqRuby::InternalServerError`      | 5xx                                                    |
 | `GroqRuby::APIResponseError`         | API returned an unexpected payload                     |
 | `GroqRuby::MCP::Error`               | Base for any MCP-layer failure                         |
-| `GroqRuby::MCP::TransportError`      | Stdio pipe broke or process exited                     |
+| `GroqRuby::MCP::TransportError`      | Stdio pipe broke / HTTP request failed / non-2xx       |
 | `GroqRuby::MCP::TimeoutError`        | MCP request timed out                                  |
 | `GroqRuby::MCP::ProtocolError`       | Server sent malformed JSON-RPC                         |
 | `GroqRuby::MCP::JsonRpcError`        | Server returned a JSON-RPC `error`                     |
@@ -469,6 +498,9 @@ The python SDK has a few features that aren't in `groq_ruby` v1:
 - `with_raw_response` / `with_streaming_response` accessors (responses are always parsed into typed models).
 - Built-in retries / backoff (handle in your own caller).
 - MCP sampling and `notifications/list_changed` (resource and prompt inventories are snapshotted at `Bridge` construction).
+- MCP tasks API (`tasks/get`, `tasks/result`, `tasks/list`, `tasks/cancel`) and `notifications/tasks/status` from the 2025-11-25 spec — the transport is in place; the methods land in a follow-up.
+- Long-lived `GET` SSE channel for server-initiated notifications without an in-flight request — request-correlated SSE responses on `POST` are supported.
+- MCP version negotiation downgrade: the `Protocol` object selected at construction is the version sent on every request; the server's response `protocolVersion` is recorded in `server_capabilities` but isn't auto-applied.
 
 ## Development
 

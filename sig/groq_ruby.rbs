@@ -124,6 +124,18 @@ module GroqRuby
       ) -> void
     end
 
+    class HttpServerConfig
+      attr_reader name: String
+      attr_reader url: String
+      attr_reader headers: Hash[String, String]
+
+      def initialize: (
+        name: String,
+        url: String,
+        ?headers: Hash[String, String]
+      ) -> void
+    end
+
     module ClaudeDesktopConfig
       VAR_PATTERN: Regexp
 
@@ -137,6 +149,12 @@ module GroqRuby
       def self.registry: () -> Hash[String, untyped]
 
       class V2024_11_05
+        VERSION: String
+        def version: () -> String
+        def initialize_params: (client_info: Hash[Symbol, String]) -> Hash[Symbol, untyped]
+      end
+
+      class V2025_11_25
         VERSION: String
         def version: () -> String
         def initialize_params: (client_info: Hash[Symbol, String]) -> Hash[Symbol, untyped]
@@ -173,7 +191,7 @@ module GroqRuby
       attr_reader server_capabilities: Hash[String, untyped]
       attr_reader protocol: untyped
 
-      def self.connect: (ServerConfig, ?request_timeout: Numeric, ?protocol: untyped) -> Client
+      def self.connect: ((ServerConfig | HttpServerConfig) config, ?request_timeout: Numeric, ?protocol: untyped) -> Client
       def initialize: (untyped transport, ?request_timeout: Numeric, ?protocol: untyped) -> void
       def initialize_session: () -> Hash[String, untyped]
       def tools_list: () -> Array[Tool]

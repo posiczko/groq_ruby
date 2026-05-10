@@ -19,6 +19,7 @@ bundle exec examples/error_handling.rb
 bundle exec examples/mcp_agent.rb /path/to/sandbox             # needs npx
 bundle exec examples/mcp_chat_with_tools.rb /path/to/sandbox   # needs npx
 bundle exec examples/mcp_resources_and_prompts.rb /path/to/sandbox  # needs npx
+SF_TOKEN=... bundle exec examples/mcp_http_remote.rb           # remote HTTP MCP server
 ```
 
 | Script                         | Endpoint                                     | What it shows                                    |
@@ -37,3 +38,4 @@ bundle exec examples/mcp_resources_and_prompts.rb /path/to/sandbox  # needs npx
 | `mcp_agent.rb`                 | chat.completions + MCP                       | Minimal agent loop — bridge tools, dispatch tool_calls back |
 | `mcp_chat_with_tools.rb`       | chat.completions + MCP                       | Heavily annotated walkthrough of the same loop, step by step |
 | `mcp_resources_and_prompts.rb` | chat.completions + MCP                       | Full coverage: tools + resources (synthetic read_resource) + prompts |
+| `mcp_http_remote.rb`           | MCP over HTTP Streamable transport           | Connect to a remote MCP server (no child process), list its tools |
