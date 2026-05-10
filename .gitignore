@@ -8,3 +8,8 @@
 /tmp/
 /vendor/
 /reference
+/.claude/
+
+# CLAUDE.md is part of this gem's documentation — un-ignore it in case
+# a developer's global gitignore excludes it.
+!CLAUDE.md
