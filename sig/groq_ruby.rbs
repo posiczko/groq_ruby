@@ -1,0 +1,88 @@
+module GroqRuby
+  VERSION: String
+
+  def self.client: (**untyped opts) -> Client
+
+  class Error < StandardError
+  end
+
+  class ConfigurationError < Error
+  end
+
+  class ParameterError < Error
+    attr_reader messages: Hash[untyped, untyped]
+    def initialize: (Hash[untyped, untyped] messages) -> void
+  end
+
+  class APIError < Error
+    attr_reader request: untyped
+    def initialize: (String message, ?request: untyped?) -> void
+  end
+
+  class APIConnectionError < APIError
+  end
+
+  class APITimeoutError < APIConnectionError
+  end
+
+  class APIStatusError < APIError
+    attr_reader status: Integer
+    attr_reader headers: Hash[String, String]
+    attr_reader body: untyped
+
+    def initialize: (
+      String message,
+      status: Integer,
+      ?headers: Hash[String, String],
+      ?body: untyped,
+      ?request: untyped?
+    ) -> void
+  end
+
+  class BadRequestError < APIStatusError
+  end
+
+  class AuthenticationError < APIStatusError
+  end
+
+  class PermissionDeniedError < APIStatusError
+  end
+
+  class NotFoundError < APIStatusError
+  end
+
+  class ConflictError < APIStatusError
+  end
+
+  class UnprocessableEntityError < APIStatusError
+  end
+
+  class RateLimitError < APIStatusError
+  end
+
+  class InternalServerError < APIStatusError
+  end
+
+  class APIResponseError < APIError
+  end
+
+  class Client
+    attr_reader configuration: untyped
+
+    def initialize: (
+      ?api_key: String?,
+      ?base_url: String?,
+      ?open_timeout: (Float | Integer)?,
+      ?read_timeout: (Float | Integer)?,
+      ?user_agent: String?
+    ) -> void
+
+    def chat: () -> untyped
+    def embeddings: () -> untyped
+    def audio: () -> untyped
+    def models: () -> untyped
+    def files: () -> untyped
+    def batches: () -> untyped
+  end
+
+end
