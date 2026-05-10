@@ -85,4 +85,107 @@ module GroqRuby
     def batches: () -> untyped
   end
 
+  module MCP
+    PROTOCOL_VERSION: String
+
+    class Error < GroqRuby::Error
+    end
+
+    class TransportError < Error
+    end
+
+    class TimeoutError < Error
+    end
+
+    class ProtocolError < Error
+    end
+
+    class JsonRpcError < Error
+      attr_reader code: Integer
+      attr_reader data: untyped
+
+      def initialize: (code: Integer, message: String, ?data: untyped) -> void
+    end
+
+    class UnknownToolError < Error
+    end
+
+    class ServerConfig
+      attr_reader name: String
+      attr_reader command: String
+      attr_reader args: Array[String]
+      attr_reader env: Hash[String, String]
+
+      def initialize: (
+        name: String,
+        command: String,
+        ?args: Array[String],
+        ?env: Hash[String, String]
+      ) -> void
+    end
+
+    module ClaudeDesktopConfig
+      VAR_PATTERN: Regexp
+
+      def self.load: (String path) -> Array[ServerConfig]
+      def self.parse: ((Hash[untyped, untyped] | String) input) -> Array[ServerConfig]
+    end
+
+    class Tool
+      attr_reader name: String
+      attr_reader description: String?
+      attr_reader input_schema: Hash[String, untyped]
+      def self.from_hash: (Hash[untyped, untyped]?) -> Tool?
+    end
+
+    class Resource
+      attr_reader uri: String
+      attr_reader name: String?
+      attr_reader description: String?
+      attr_reader mime_type: String?
+      def self.from_hash: (Hash[untyped, untyped]?) -> Resource?
+    end
+
+    class Prompt
+      attr_reader name: String
+      attr_reader description: String?
+      attr_reader arguments: Array[untyped]
+      def self.from_hash: (Hash[untyped, untyped]?) -> Prompt?
+    end
+
+    class Client
+      DEFAULT_REQUEST_TIMEOUT: Float
+
+      attr_reader server_name: String?
+      attr_reader server_version: String?
+      attr_reader server_capabilities: Hash[String, untyped]
+
+      def self.connect: (ServerConfig, ?request_timeout: Numeric) -> Client
+      def initialize: (untyped transport, ?request_timeout: Numeric) -> void
+      def initialize_session: () -> Hash[String, untyped]
+      def tools_list: () -> Array[Tool]
+      def tools_call: (name: String, ?arguments: Hash[untyped, untyped]) -> Hash[String, untyped]
+      def resources_list: () -> Array[Resource]
+      def resources_read: (String uri) -> Hash[String, untyped]
+      def prompts_list: () -> Array[Prompt]
+      def prompts_get: (String name, ?Hash[untyped, untyped] arguments) -> Hash[String, untyped]
+      def supports?: (String capability) -> bool
+      def stop: () -> void
+    end
+
+    class Bridge
+      NAME_SEPARATOR: String
+      READ_RESOURCE_SUFFIX: String
+
+      def initialize: (Array[ServerConfig], ?request_timeout: Numeric) -> void
+      def tools: () -> Array[Hash[Symbol, untyped]]
+      def tool_names: () -> Array[String]
+      def resources: () -> Array[Hash[Symbol, untyped]]
+      def prompts: () -> Array[Hash[Symbol, untyped]]
+      def call: (String namespaced_name, (Hash[untyped, untyped] | String) arguments) -> Hash[String, untyped]
+      def read_resource: (String uri, ?server: String?) -> Hash[String, untyped]
+      def get_prompt: (String namespaced_name, ?Hash[untyped, untyped] arguments) -> Hash[String, untyped]
+      def stop: () -> void
+    end
+  end
 end

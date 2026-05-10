@@ -4,6 +4,7 @@ loader = Zeitwerk::Loader.for_gem
 # Acronyms that can't be derived from the default snake_case → CamelCase
 # inflection. Each maps a basename (without `.rb`) to its constant.
 loader.inflector.inflect(
+  "mcp" => "MCP",
   "api_error" => "APIError",
   "api_connection_error" => "APIConnectionError",
   "api_timeout_error" => "APITimeoutError",
@@ -14,6 +15,7 @@ loader.inflector.inflect(
 # constants in the parent namespace. Public API stays flat — callers
 # write `GroqRuby::AuthenticationError`, not `GroqRuby::Errors::Auth…`.
 loader.collapse("#{__dir__}/groq_ruby/errors")
+loader.collapse("#{__dir__}/groq_ruby/mcp/errors")
 loader.collapse("#{__dir__}/groq_ruby/models/chat")
 loader.collapse("#{__dir__}/groq_ruby/models/audio")
 loader.collapse("#{__dir__}/groq_ruby/models/embeddings")
