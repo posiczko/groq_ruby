@@ -46,6 +46,7 @@ module GroqRuby
         result = @transport.stream(@request) do |raw_chunk|
           parser.feed(raw_chunk) { |_event, data, _id, _retry| forward_event(data, &block) }
         end
+
         raise result.failure if result.failure?
       end
 

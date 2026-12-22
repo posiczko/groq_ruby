@@ -19,6 +19,8 @@ response = client.chat.completions.create(
   max_completion_tokens: 256
 )
 
-puts response.choices.first.message.content
+puts(response.choices.first.message.content)
 puts
-puts "tokens: prompt=#{response.usage.prompt_tokens} completion=#{response.usage.completion_tokens} total=#{response.usage.total_tokens}"
+puts(
+  "tokens: prompt=#{response.usage.prompt_tokens} completion=#{response.usage.completion_tokens} total=#{response.usage.total_tokens}"
+)

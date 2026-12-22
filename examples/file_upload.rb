@@ -14,10 +14,11 @@ client = GroqRuby::Client.new
 uploaded = File.open(path, "rb") do |file|
   client.files.create(file: file, filename: File.basename(path), purpose: "batch")
 end
-puts "uploaded id=#{uploaded.id} bytes=#{uploaded.bytes}"
+
+puts("uploaded id=#{uploaded.id} bytes=#{uploaded.bytes}")
 
 info = client.files.info(uploaded.id)
-puts "info: filename=#{info.filename} purpose=#{info.purpose}"
+puts("info: filename=#{info.filename} purpose=#{info.purpose}")
 
 deleted = client.files.delete(uploaded.id)
-puts "deleted=#{deleted.deleted}"
+puts("deleted=#{deleted.deleted}")

@@ -5,7 +5,7 @@ module GroqRuby
       # Stdio transport only; no tasks, no elicitation, no _meta fields.
       #
       # Class name underscores deliberately mirror the wire format.
-      class V2024_11_05 # rubocop:disable Naming/ClassAndModuleCamelCase
+      class V2024_11_05
         VERSION = "2024-11-05".freeze
 
         # @return [String] the protocol version this object speaks

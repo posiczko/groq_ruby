@@ -15,5 +15,5 @@ response = client.chat.completions.create(
   stop: ", 6"
 )
 
-puts response.choices.first.message.content
-puts "finish_reason: #{response.choices.first.finish_reason}"
+puts(response.choices.first.message.content)
+puts("finish_reason: #{response.choices.first.finish_reason}")

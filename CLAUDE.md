@@ -75,7 +75,7 @@ explicit discussion:
 - `lib/groq_ruby/streaming/*.rb` — SSE adapter (`event_stream_parser`) + `ChunkStream` enumerable.
 - `lib/groq_ruby/mcp/*.rb` — MCP client, bridge, transports, protocol objects, error families (collapsed). `MCP::PROTOCOL_VERSION` lives in `mcp.rb` (kept for backward compat — points at the V2024_11_05 wire string).
 - `lib/groq_ruby/mcp/transports/{stdio,http_streamable}.rb` — one transport per file.
-- `lib/groq_ruby/mcp/protocol/{v2024_11_05,v2025_11_25}.rb` — versioned protocol objects under `MCP::Protocol::*`. Class names contain underscores deliberately (mirroring the wire format) and carry an inline `rubocop:disable` for `Naming/ClassAndModuleCamelCase`.
+- `lib/groq_ruby/mcp/protocol/{v2024_11_05,v2025_11_25}.rb` — versioned protocol objects under `MCP::Protocol::*`. Class names contain underscores deliberately (mirroring the wire format).
 - `sig/groq_ruby.rbs` — public-API RBS sigs. Keep in sync when adding public API.
 - `test/**/test_*.rb` — Minitest. Real network calls are forbidden — every HTTP test stubs via WebMock; every MCP test uses `test/support/fake_mcp_transport.rb`.
 - `examples/*.rb` — runnable scripts. Each starts with `require "bundler/setup"; require "groq_ruby"`.
@@ -84,17 +84,18 @@ explicit discussion:
 
 - `bin/setup` — `bundle install` wrapper.
 - `bin/console` — IRB with the gem preloaded.
-- `bundle exec rake` — default: `test` + `lint` (rubocop+standard) + `types:validate` (RBS validate). All three must pass.
+- `bundle exec rake` — default: `test` + `lint` (rubyfmt) + `types:validate` (RBS validate). All three must pass.
 - `bundle exec rake test` — Minitest suite.
 - `bundle exec rake test TESTOPTS="--name=/pattern/"` — subset.
-- `bundle exec rake lint` / `lint:all:autocorrect` — rubocop check / autofix.
+- `bundle exec rake lint` / `lint:all:autocorrect` — rubyfmt check / autofix.
 - `bundle exec rake types:validate` — `rbs validate` against `sig/`.
 - `bundle exec rake gem:build` / `install` / `release` — gem packaging (release is maintainer-only).
 
 ## Conventions
 
-- Ruby 3.2+ (`.rubocop.yml` inherits from Standard; the gemspec pins `>= 3.2.0`).
-- Style is Standard via Rubocop. Run autocorrect before committing.
+- Ruby 3.2+ (the gemspec pins `>= 3.2.0`).
+- Style is whatever `rubyfmt` produces (`brew install rubyfmt`); there is no rubocop. Run autocorrect before committing.
+- `.rubyfmtignore` lists the paths rubyfmt skips. Keep it in step with the `exclude` pattern in `.pre-commit-config.yaml` — rubyfmt only honors the ignore file when walking a directory, not when given file paths, which is how the hook calls it.
 - Prefer `git mv` when reorganising files so history is preserved.
 - Bump `GroqRuby::VERSION` in `lib/groq_ruby/version.rb` for releases; the gemspec reads it via `require_relative`.
 - Steep is intentionally **not** part of the default rake. Steep 2.0 crashes on `Data.define do ... end` blocks (upstream). RBS validate is enough for v1.
@@ -121,7 +122,5 @@ explicit discussion:
   `lib/groq_ruby/mcp/protocol/` (filename uses the wire format, e.g.
   `v2025_11_25.rb` → `Protocol::V2025_11_25`) and register it in
   `Protocol.registry`. Add a Zeitwerk inflection in `lib/groq_ruby.rb`.
-  Carry the `rubocop:disable Naming/ClassAndModuleCamelCase` inline on
-  the class.
 - New public method → add a YARD `@param`/`@return`/`@raise` and
   update `sig/groq_ruby.rbs`.

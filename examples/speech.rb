@@ -20,4 +20,4 @@ audio_bytes = client.audio.speech.create(
 
 out = "speech.wav"
 File.binwrite(out, audio_bytes)
-puts "wrote #{out} (#{audio_bytes.bytesize} bytes)"
+puts("wrote #{out} (#{audio_bytes.bytesize} bytes)")

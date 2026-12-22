@@ -48,8 +48,10 @@ module GroqRuby
       # @api private
       def self.default_protocol_for(config)
         case config
-        when HttpServerConfig then Protocol::V2025_11_25.new
-        else Protocol::V2024_11_05.new
+        when HttpServerConfig
+          Protocol::V2025_11_25.new
+        else
+          Protocol::V2024_11_05.new
         end
       end
 
@@ -80,9 +82,12 @@ module GroqRuby
       # {.connect}; safe to call again to re-handshake.
       # @return [Hash] the server's response payload
       def initialize_session
-        result = request("initialize", @protocol.initialize_params(
-          client_info: {name: "groq_ruby", version: GroqRuby::VERSION}
-        ))
+        result = request(
+          "initialize",
+          @protocol.initialize_params(
+            client_info: {name: "groq_ruby", version: GroqRuby::VERSION}
+          )
+        )
         info = result["serverInfo"] || {}
         @server_name = info["name"]
         @server_version = info["version"]
@@ -164,6 +169,7 @@ module GroqRuby
         if (err = message["error"])
           raise JsonRpcError.new(code: err["code"], message: err["message"], data: err["data"])
         end
+
         message["result"] || {}
       end
 
@@ -173,8 +179,10 @@ module GroqRuby
 
       def handle_message(message)
         case JsonRpc.classify(message)
-        when :response then deliver_response(message)
-        when :notification then handle_notification(message)
+        when :response
+          deliver_response(message)
+        when :notification
+          handle_notification(message)
           # Server-initiated requests and invalid frames are ignored in v1.
         end
       end

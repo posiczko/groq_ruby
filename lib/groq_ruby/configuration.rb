@@ -29,8 +29,14 @@ module GroqRuby
     #   every request; merged over those in `GROQ_CUSTOM_HEADERS`
     # @return [Configuration]
     # @raise [ConfigurationError] if no api_key is provided or in env.
-    def self.from_env(api_key: nil, base_url: nil, open_timeout: nil, read_timeout: nil, user_agent: nil,
-      default_headers: nil)
+    def self.from_env(
+      api_key: nil,
+      base_url: nil,
+      open_timeout: nil,
+      read_timeout: nil,
+      user_agent: nil,
+      default_headers: nil
+    )
       new(
         api_key: api_key || ENV["GROQ_API_KEY"],
         base_url: base_url || ENV["GROQ_BASE_URL"] || DEFAULT_BASE_URL,
@@ -44,15 +50,26 @@ module GroqRuby
     # Parse newline-separated `Name: value` pairs. Lines without a colon or
     # without a name are skipped.
     def self.parse_headers(text)
-      text.to_s.each_line.filter_map { |line|
-        name, separator, value = line.partition(":").map(&:strip)
-        [name, value] unless separator.empty? || name.empty?
-      }.to_h
+      text
+        .to_s
+        .each_line
+        .filter_map { |line|
+          name, separator, value = line.partition(":").map(&:strip)
+          [name, value] unless separator.empty? || name.empty?
+        }
+        .to_h
     end
+
     private_class_method :parse_headers
 
-    def initialize(api_key:, base_url: DEFAULT_BASE_URL, open_timeout: DEFAULT_OPEN_TIMEOUT,
-      read_timeout: DEFAULT_READ_TIMEOUT, user_agent: DEFAULT_USER_AGENT, custom_headers: {})
+    def initialize(
+      api_key:,
+      base_url: DEFAULT_BASE_URL,
+      open_timeout: DEFAULT_OPEN_TIMEOUT,
+      read_timeout: DEFAULT_READ_TIMEOUT,
+      user_agent: DEFAULT_USER_AGENT,
+      custom_headers: {}
+    )
       raise ConfigurationError, "api_key is required (or set GROQ_API_KEY)" if api_key.nil? || api_key.empty?
       super(api_key:, base_url:, open_timeout:, read_timeout:, user_agent:, custom_headers: custom_headers.dup.freeze)
     end

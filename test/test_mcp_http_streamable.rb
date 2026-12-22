@@ -43,7 +43,7 @@ class TestMcpHttpStreamable < Minitest::Test
     @transport.send_message({jsonrpc: "2.0", id: 1, method: "ping"})
 
     msg = pop_with_timeout
-    assert_equal 1, msg["id"]
+    assert_equal(1, msg["id"])
     assert_equal({"ok" => true}, msg["result"])
   end
 
@@ -59,7 +59,8 @@ class TestMcpHttpStreamable < Minitest::Test
   end
 
   def test_captures_and_echoes_session_id
-    stub_request(:post, URL).with { |req| !req.headers["Mcp-Session-Id"] }
+    stub_request(:post, URL)
+      .with { |req| !req.headers["Mcp-Session-Id"] }
       .to_return(
         status: 200,
         headers: {"Content-Type" => "application/json", "Mcp-Session-Id" => "sess-abc"},
@@ -69,7 +70,7 @@ class TestMcpHttpStreamable < Minitest::Test
     @transport.send_message({jsonrpc: "2.0", id: 1, method: "initialize"})
     pop_with_timeout
 
-    assert_equal "sess-abc", @transport.session_id
+    assert_equal("sess-abc", @transport.session_id)
 
     echo_stub = stub_request(:post, URL)
       .with(headers: {"Mcp-Session-Id" => "sess-abc"})
@@ -91,8 +92,8 @@ class TestMcpHttpStreamable < Minitest::Test
     @transport.send_message({jsonrpc: "2.0", method: "notifications/initialized"})
 
     # Allow the request thread to run.
-    sleep 0.05
-    assert @received.empty?, "expected no message dispatched for 202 response"
+    sleep(0.05)
+    assert(@received.empty?, "expected no message dispatched for 202 response")
   end
 
   def test_stop_sends_delete_with_session_id
@@ -131,27 +132,28 @@ class TestMcpHttpStreamable < Minitest::Test
     @transport.send_message({jsonrpc: "2.0", id: 99, method: "ping"})
 
     msg = pop_with_timeout
-    assert_equal 99, msg["id"]
-    assert_includes msg["error"]["message"], "HTTP 500"
+    assert_equal(99, msg["id"])
+    assert_includes(msg["error"]["message"], "HTTP 500")
   end
 
   def test_send_message_after_stop_is_noop
     @transport.stop
     @transport.send_message({jsonrpc: "2.0", id: 1, method: "ping"})
 
-    sleep 0.05
+    sleep(0.05)
     assert_not_requested(:post, URL)
   end
 
   def test_client_connect_with_http_config_completes_handshake_and_lists_tools
-    @transport.stop  # drop the setup transport; we'll let Client.connect build its own
+    # drop the setup transport; we'll let Client.connect build its own
+    @transport.stop
 
     init_stub = stub_request(:post, URL)
       .with { |req| JSON.parse(req.body)["method"] == "initialize" }
       .to_return(
         status: 200,
         headers: {"Content-Type" => "application/json", "Mcp-Session-Id" => "sess-1"},
-        body: ->(req) {
+        body: -> (req) {
           id = JSON.parse(req.body)["id"]
           JSON.generate(
             jsonrpc: "2.0",
@@ -175,7 +177,7 @@ class TestMcpHttpStreamable < Minitest::Test
       .to_return(
         status: 200,
         headers: {"Content-Type" => "application/json"},
-        body: ->(req) {
+        body: -> (req) {
           id = JSON.parse(req.body)["id"]
           JSON.generate(
             jsonrpc: "2.0",
@@ -188,13 +190,13 @@ class TestMcpHttpStreamable < Minitest::Test
     config = GroqRuby::MCP::HttpServerConfig.new(name: "remote", url: URL)
     client = GroqRuby::MCP::Client.connect(config, request_timeout: 2.0)
 
-    assert_kind_of GroqRuby::MCP::Protocol::V2025_11_25, client.protocol
-    assert_equal "remote-server", client.server_name
+    assert_kind_of(GroqRuby::MCP::Protocol::V2025_11_25, client.protocol)
+    assert_equal("remote-server", client.server_name)
 
     tools = client.tools_list
 
-    assert_equal 1, tools.size
-    assert_equal "echo", tools.first.name
+    assert_equal(1, tools.size)
+    assert_equal("echo", tools.first.name)
     assert_requested(init_stub)
     assert_requested(initialized_stub)
     assert_requested(tools_stub)
@@ -205,6 +207,6 @@ class TestMcpHttpStreamable < Minitest::Test
   private
 
   def pop_with_timeout(seconds = 2)
-    @received.pop(timeout: seconds).tap { |m| flunk "no message received within #{seconds}s" if m.nil? }
+    @received.pop(timeout: seconds).tap { |m| flunk("no message received within #{seconds}s") if m.nil? }
   end
 end

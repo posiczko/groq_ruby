@@ -28,22 +28,25 @@ bridge = GroqRuby::MCP::Bridge.new([filesystem])
 groq = GroqRuby::Client.new
 
 # 1. Inspect what each MCP capability gave us.
-puts "tools (#{bridge.tools.size}):"
-bridge.tools.each { |t| puts "  - #{t[:function][:name]}" }
+puts("tools (#{bridge.tools.size}):")
+bridge.tools.each { |t| puts("  - #{t[:function][:name]}") }
 puts
-puts "resources (#{bridge.resources.size}):"
-bridge.resources.each { |r| puts "  - #{r[:resource].uri} (#{r[:resource].name})" }
+puts("resources (#{bridge.resources.size}):")
+bridge.resources.each { |r| puts("  - #{r[:resource].uri} (#{r[:resource].name})") }
 puts
-puts "prompts (#{bridge.prompts.size}):"
-bridge.prompts.each { |p| puts "  - #{p[:namespaced_name]}: #{p[:prompt].description}" }
+puts("prompts (#{bridge.prompts.size}):")
+bridge.prompts.each { |p| puts("  - #{p[:namespaced_name]}: #{p[:prompt].description}") }
 puts
 
 # 2. Build a system prompt that catalogues the available resources so
 #    the LLM knows which URIs are valid arguments to the synthetic
 #    `<server>__read_resource` tool that Bridge injects into bridge.tools.
-resource_catalogue = bridge.resources.map { |r|
-  "  - #{r[:resource].uri} — #{r[:resource].name || r[:resource].description}"
-}.join("\n")
+resource_catalogue = bridge
+  .resources
+  .map { |r|
+    "  - #{r[:resource].uri} — #{r[:resource].name || r[:resource].description}"
+  }
+  .join("\n")
 
 system_prompt = <<~PROMPT
   You can use these tools to inspect files in #{ROOT}.
@@ -72,18 +75,19 @@ begin
     tool_calls = message.tool_calls
 
     if tool_calls.nil? || tool_calls.empty?
-      puts "\nassistant: #{message.content}"
+      puts("\nassistant: #{message.content}")
       break
     end
 
     messages << {role: "assistant", content: message.content, tool_calls: tool_calls}
     tool_calls.each do |call|
       fn = call["function"]
-      puts "  -> #{fn["name"]}(#{fn["arguments"]})"
+      puts("  -> #{fn["name"]}(#{fn["arguments"]})")
       result = bridge.call(fn["name"], fn["arguments"])
       messages << {role: "tool", tool_call_id: call["id"], content: JSON.generate(result)}
     end
   end
+
 ensure
   bridge.stop
 end

@@ -12,7 +12,7 @@ class TestAudioResources < Minitest::Test
 
     audio = @client.audio.speech.create(input: "hello", model: "playai-tts", voice: "Aaliyah-PlayAI")
 
-    assert_equal "FAKE_MP3_BYTES", audio
+    assert_equal("FAKE_MP3_BYTES", audio)
   end
 
   def test_speech_validates_voice_required
@@ -24,7 +24,7 @@ class TestAudioResources < Minitest::Test
   def test_transcription_uploads_multipart_and_returns_typed_response
     stub_request(:post, "https://api.groq.test/openai/v1/audio/transcriptions")
       .with(headers: {"Content-Type" => /multipart\/form-data/})
-      .to_return(status: 200, body: '{"text":"hello world"}', headers: {"Content-Type" => "application/json"})
+      .to_return(status: 200, body: "{\"text\":\"hello world\"}", headers: {"Content-Type" => "application/json"})
 
     response = @client.audio.transcriptions.create(
       file: StringIO.new("audio bytes"),
@@ -32,13 +32,13 @@ class TestAudioResources < Minitest::Test
       model: "whisper-large-v3"
     )
 
-    assert_kind_of GroqRuby::Models::Transcription, response
-    assert_equal "hello world", response.text
+    assert_kind_of(GroqRuby::Models::Transcription, response)
+    assert_equal("hello world", response.text)
   end
 
   def test_transcription_sends_each_timestamp_granularity_as_its_own_field
     stub_request(:post, "https://api.groq.test/openai/v1/audio/transcriptions")
-      .to_return(status: 200, body: '{"text":"hi"}')
+      .to_return(status: 200, body: "{\"text\":\"hi\"}")
 
     @client.audio.transcriptions.create(
       url: "https://example.test/audio.mp3",
@@ -58,7 +58,7 @@ class TestAudioResources < Minitest::Test
       @client.audio.transcriptions.create(url: "https://example.test/a.mp3", model: "whisper-large-v3", langauge: "en")
     end
 
-    assert_equal [:langauge], error.messages.keys
+    assert_equal([:langauge], error.messages.keys)
   end
 
   def test_transcription_requires_file_or_url
@@ -69,7 +69,7 @@ class TestAudioResources < Minitest::Test
 
   def test_translation_returns_typed_response
     stub_request(:post, "https://api.groq.test/openai/v1/audio/translations")
-      .to_return(status: 200, body: '{"text":"good morning"}', headers: {"Content-Type" => "application/json"})
+      .to_return(status: 200, body: "{\"text\":\"good morning\"}", headers: {"Content-Type" => "application/json"})
 
     response = @client.audio.translations.create(
       file: StringIO.new("audio bytes"),
@@ -77,7 +77,7 @@ class TestAudioResources < Minitest::Test
       model: "whisper-large-v3"
     )
 
-    assert_kind_of GroqRuby::Models::Translation, response
-    assert_equal "good morning", response.text
+    assert_kind_of(GroqRuby::Models::Translation, response)
+    assert_equal("good morning", response.text)
   end
 end

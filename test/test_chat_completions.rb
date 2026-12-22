@@ -29,9 +29,9 @@ class TestChatCompletions < Minitest::Test
       messages: [{role: "user", content: "Hello"}]
     )
 
-    assert_kind_of GroqRuby::Models::ChatCompletion, response
-    assert_equal "Hi there!", response.choices.first.message.content
-    assert_equal 8, response.usage.total_tokens
+    assert_kind_of(GroqRuby::Models::ChatCompletion, response)
+    assert_equal("Hi there!", response.choices.first.message.content)
+    assert_equal(8, response.usage.total_tokens)
   end
 
   def test_missing_required_param_raises_parameter_error
@@ -39,7 +39,7 @@ class TestChatCompletions < Minitest::Test
       @client.chat.completions.create(model: "llama-3.3-70b-versatile")
     end
 
-    assert_includes error.messages.keys, :messages
+    assert_includes(error.messages.keys, :messages)
   end
 
   def test_unknown_param_raises_parameter_error
@@ -59,7 +59,7 @@ class TestChatCompletions < Minitest::Test
       @client.chat.completions.create(model: "m", temprature: 0.5)
     end
 
-    assert_equal %i[messages temprature], error.messages.keys.sort
+    assert_equal(%i[messages temprature], error.messages.keys.sort)
   end
 
   def test_unknown_keys_nested_inside_params_are_allowed
@@ -122,7 +122,7 @@ class TestChatCompletions < Minitest::Test
       )
     end
 
-    assert_includes error.messages.keys, :citation_options
+    assert_includes(error.messages.keys, :citation_options)
   end
 
   def test_nil_reasoning_effort_is_sent_as_null
@@ -150,18 +150,22 @@ class TestChatCompletions < Minitest::Test
       )
     end
 
-    assert_includes error.messages.keys, :reasoning_effort
+    assert_includes(error.messages.keys, :reasoning_effort)
   end
 
   def test_authentication_error_propagates
     stub_request(:post, "https://api.groq.test/openai/v1/chat/completions")
-      .to_return(status: 401, body: '{"error":{"message":"invalid key"}}', headers: {"Content-Type" => "application/json"})
+      .to_return(
+        status: 401,
+        body: "{\"error\":{\"message\":\"invalid key\"}}",
+        headers: {"Content-Type" => "application/json"}
+      )
 
     error = assert_raises(GroqRuby::AuthenticationError) do
       @client.chat.completions.create(model: "m", messages: [{role: "user", content: "x"}])
     end
 
-    assert_equal "invalid key", error.message
+    assert_equal("invalid key", error.message)
   end
 
   def test_streaming_yields_typed_chunks
@@ -183,19 +187,21 @@ class TestChatCompletions < Minitest::Test
       stream: true
     ) { |chunk| chunks << chunk }
 
-    assert_equal 2, chunks.size
-    assert_equal "Hel", chunks.first.choices.first.delta.content
-    assert_equal "lo", chunks.last.choices.first.delta.content
+    assert_equal(2, chunks.size)
+    assert_equal("Hel", chunks.first.choices.first.delta.content)
+    assert_equal("lo", chunks.last.choices.first.delta.content)
   end
 
   def test_streaming_error_event_raises_after_earlier_chunks
-    stub_stream(<<~SSE)
-      data: {"id":"c1","choices":[{"index":0,"delta":{"content":"Hel"}}]}
+    stub_stream(
+      <<~SSE
+        data: {"id":"c1","choices":[{"index":0,"delta":{"content":"Hel"}}]}
 
-      event: error
-      data: {"error":{"message":"model overloaded","code":"over_capacity"}}
+        event: error
+        data: {"error":{"message":"model overloaded","code":"over_capacity"}}
 
-    SSE
+      SSE
+    )
     chunks = []
 
     error = assert_raises(GroqRuby::APIError) do
@@ -204,20 +210,20 @@ class TestChatCompletions < Minitest::Test
       }
     end
 
-    assert_equal 1, chunks.size
-    assert_equal "model overloaded", error.message
-    assert_equal "over_capacity", error.body["code"]
+    assert_equal(1, chunks.size)
+    assert_equal("model overloaded", error.message)
+    assert_equal("over_capacity", error.body["code"])
   end
 
   def test_streaming_error_without_message_uses_fallback
-    stub_stream(%(data: {"error":"boom"}\n\n))
+    stub_stream("data: {\"error\":\"boom\"}\n\n")
 
     error = assert_raises(GroqRuby::APIError) do
       @client.chat.completions.create(model: "m", messages: [{role: "user", content: "Hi"}], stream: true).to_a
     end
 
-    assert_equal "An error occurred during streaming", error.message
-    assert_equal "boom", error.body
+    assert_equal("An error occurred during streaming", error.message)
+    assert_equal("boom", error.body)
   end
 
   private

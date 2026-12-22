@@ -10,6 +10,7 @@ class TestMcpClient < Minitest::Test
       next transport.inject(tools_list_response(outbound[:id])) if outbound[:method] == "tools/list"
       next transport.inject(tools_call_response(outbound[:id])) if outbound[:method] == "tools/call"
     end
+
     @client = GroqRuby::MCP::Client.new(@transport, request_timeout: 1.0)
   end
 
@@ -17,14 +18,14 @@ class TestMcpClient < Minitest::Test
     @client.initialize_session
 
     init_request = @transport.sent.first
-    assert_equal "initialize", init_request[:method]
-    assert_equal GroqRuby::MCP::PROTOCOL_VERSION, init_request[:params][:protocolVersion]
+    assert_equal("initialize", init_request[:method])
+    assert_equal(GroqRuby::MCP::PROTOCOL_VERSION, init_request[:params][:protocolVersion])
 
     initialized_notification = @transport.sent.find { |m| m[:method] == "notifications/initialized" }
-    refute_nil initialized_notification
+    refute_nil(initialized_notification)
 
-    assert_equal "test-server", @client.server_name
-    assert_equal "1.2.3", @client.server_version
+    assert_equal("test-server", @client.server_name)
+    assert_equal("1.2.3", @client.server_version)
   end
 
   def test_tools_list_returns_typed_tools
@@ -32,9 +33,9 @@ class TestMcpClient < Minitest::Test
 
     tools = @client.tools_list
 
-    assert_equal 1, tools.size
-    assert_kind_of GroqRuby::MCP::Tool, tools.first
-    assert_equal "echo", tools.first.name
+    assert_equal(1, tools.size)
+    assert_kind_of(GroqRuby::MCP::Tool, tools.first)
+    assert_equal("echo", tools.first.name)
     assert_equal({"type" => "object", "properties" => {"text" => {"type" => "string"}}}, tools.first.input_schema)
   end
 
@@ -43,20 +44,23 @@ class TestMcpClient < Minitest::Test
 
     result = @client.tools_call(name: "echo", arguments: {text: "hi"})
 
-    assert_equal "hi", result["content"].first["text"]
+    assert_equal("hi", result["content"].first["text"])
   end
 
   def test_jsonrpc_error_is_raised
     @transport.on_send do |outbound, transport|
       next transport.inject(initialize_response(outbound[:id])) if outbound[:method] == "initialize"
-      transport.inject({"jsonrpc" => "2.0", "id" => outbound[:id], "error" => {"code" => -32601, "message" => "method not found"}})
+      transport.inject(
+        {"jsonrpc" => "2.0", "id" => outbound[:id], "error" => {"code" => -32601, "message" => "method not found"}}
+      )
     end
+
     @client.initialize_session
 
     error = assert_raises(GroqRuby::MCP::JsonRpcError) { @client.tools_list }
 
     assert_equal(-32601, error.code)
-    assert_includes error.message, "method not found"
+    assert_includes(error.message, "method not found")
   end
 
   def test_request_timeout_raises
@@ -64,6 +68,7 @@ class TestMcpClient < Minitest::Test
       transport.inject(initialize_response(outbound[:id])) if outbound[:method] == "initialize"
       # tools/list intentionally not answered
     end
+
     @client.initialize_session
 
     assert_raises(GroqRuby::MCP::TimeoutError) { @client.tools_list }
@@ -72,7 +77,7 @@ class TestMcpClient < Minitest::Test
   def test_stop_delegates_to_transport
     @client.stop
 
-    assert @transport.stopped?
+    assert(@transport.stopped?)
   end
 
   private

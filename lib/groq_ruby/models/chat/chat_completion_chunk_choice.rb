@@ -4,7 +4,7 @@ module GroqRuby
     class ChatCompletionChunkChoice < Data.define(:index, :delta, :finish_reason, :logprobs)
       extend ModelFactory
 
-      coerce :delta, with: ->(h) { ChatCompletionDelta.from_hash(h) }
+      coerce :delta, with: -> (h) { ChatCompletionDelta.from_hash(h) }
     end
   end
 end

@@ -15,6 +15,6 @@ response = client.embeddings.create(
 )
 
 vector = response.data.first.embedding
-puts "vector length: #{vector.is_a?(Array) ? vector.size : "(base64)"}"
-puts "first 5 dims: #{vector.first(5).inspect}" if vector.is_a?(Array)
-puts "tokens: #{response.usage.prompt_tokens}"
+puts("vector length: #{vector.is_a?(Array) ? vector.size : "(base64)"}")
+puts("first 5 dims: #{vector.first(5).inspect}") if vector.is_a?(Array)
+puts("tokens: #{response.usage.prompt_tokens}")

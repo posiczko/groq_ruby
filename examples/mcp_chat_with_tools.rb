@@ -35,8 +35,8 @@ bridge = GroqRuby::MCP::Bridge.new([filesystem])
 groq = GroqRuby::Client.new
 
 # Inspect what the bridge advertises:
-puts "tools advertised to the model:"
-bridge.tools.each { |t| puts "  - #{t[:function][:name]}: #{t[:function][:description]}" }
+puts("tools advertised to the model:")
+bridge.tools.each { |t| puts("  - #{t[:function][:name]}: #{t[:function][:description]}") }
 puts
 
 # 3. The conversation. The system prompt nudges the model to use the
@@ -68,7 +68,7 @@ begin
     tool_calls = message.tool_calls
 
     if tool_calls.nil? || tool_calls.empty?
-      puts "\nassistant: #{message.content}"
+      puts("\nassistant: #{message.content}")
       break
     end
 
@@ -78,7 +78,7 @@ begin
 
     tool_calls.each do |call|
       fn = call["function"]
-      puts "tool call: #{fn["name"]}(#{fn["arguments"]})"
+      puts("tool call: #{fn["name"]}(#{fn["arguments"]})")
 
       # bridge.call accepts either a Hash or the raw JSON string Groq
       # returns in `function.arguments`. It looks up the namespaced name,
@@ -86,16 +86,18 @@ begin
       # server's tool_call result (typically `{"content" => [...]}`).
       result = bridge.call(fn["name"], fn["arguments"])
 
-      messages << {
-        role: "tool",
-        tool_call_id: call["id"],
-        # The chat-completions endpoint expects tool results as strings.
-        # Most MCP results are wrapped Hashes — encode them so the model
-        # sees structured data on the next turn.
-        content: JSON.generate(result)
-      }
+      messages <<
+        {
+          role: "tool",
+          tool_call_id: call["id"],
+          # The chat-completions endpoint expects tool results as strings.
+          # Most MCP results are wrapped Hashes — encode them so the model
+          # sees structured data on the next turn.
+          content: JSON.generate(result)
+        }
     end
   end
+
 ensure
   # 6. Always stop the bridge. This kills each MCP server's child
   #    process and closes the stdio pipes.

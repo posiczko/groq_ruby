@@ -43,7 +43,7 @@ begin
     tool_calls = message.tool_calls
 
     if tool_calls.nil? || tool_calls.empty?
-      puts message.content
+      puts(message.content)
       break
     end
 
@@ -51,13 +51,15 @@ begin
     tool_calls.each do |call|
       function = call["function"]
       result = bridge.call(function["name"], function["arguments"])
-      messages << {
-        role: "tool",
-        tool_call_id: call["id"],
-        content: JSON.generate(result)
-      }
+      messages <<
+        {
+          role: "tool",
+          tool_call_id: call["id"],
+          content: JSON.generate(result)
+        }
     end
   end
+
 ensure
   bridge.stop
 end

@@ -51,6 +51,7 @@ module GroqRuby
             @stdin.puts(line)
             @stdin.flush
           end
+
         rescue IOError, Errno::EPIPE => e
           raise TransportError, "stdin closed for MCP server #{@config.name.inspect}: #{e.message}"
         end
@@ -76,6 +77,7 @@ module GroqRuby
             next if stripped.empty?
             dispatch(stripped)
           end
+
         rescue IOError
           # Pipe closed — normal during shutdown.
         end

@@ -9,15 +9,18 @@ require "groq_ruby"
 
 client = GroqRuby::Client.new
 
-client.chat.completions.create(
-  model: "llama-3.3-70b-versatile",
-  messages: [
-    {role: "user", content: "Write a short poem about latency."}
-  ],
-  stream: true
-) do |chunk|
-  delta = chunk.choices.first.delta.content
-  print delta if delta
-end
+client
+  .chat
+  .completions
+  .create(
+    model: "llama-3.3-70b-versatile",
+    messages: [
+      {role: "user", content: "Write a short poem about latency."}
+    ],
+    stream: true
+  ) do |chunk|
+    delta = chunk.choices.first.delta.content
+    print(delta) if delta
+  end
 
 puts

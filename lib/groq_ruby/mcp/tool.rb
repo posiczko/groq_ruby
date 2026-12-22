@@ -5,7 +5,7 @@ module GroqRuby
     class Tool < Data.define(:name, :description, :input_schema)
       extend Models::ModelFactory
 
-      coerce :input_schema, with: ->(v) { v || {} }
+      coerce :input_schema, with: -> (v) { v || {} }
 
       # Override the factory to map MCP's camelCase `inputSchema` field to
       # our snake_case attribute.

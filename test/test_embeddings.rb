@@ -16,14 +16,14 @@ class TestEmbeddings < Minitest::Test
 
   def test_create_returns_typed_embedding_response
     stub_request(:post, "https://api.groq.test/openai/v1/embeddings")
-      .with(body: '{"model":"nomic-embed-text-v1_5","input":"hello"}')
+      .with(body: "{\"model\":\"nomic-embed-text-v1_5\",\"input\":\"hello\"}")
       .to_return(status: 200, body: JSON.generate(RESPONSE_BODY), headers: {"Content-Type" => "application/json"})
 
     response = @client.embeddings.create(model: "nomic-embed-text-v1_5", input: "hello")
 
-    assert_kind_of GroqRuby::Models::CreateEmbeddingResponse, response
-    assert_equal [0.1, 0.2, 0.3], response.data.first.embedding
-    assert_equal 4, response.usage.total_tokens
+    assert_kind_of(GroqRuby::Models::CreateEmbeddingResponse, response)
+    assert_equal([0.1, 0.2, 0.3], response.data.first.embedding)
+    assert_equal(4, response.usage.total_tokens)
   end
 
   def test_missing_input_raises_parameter_error

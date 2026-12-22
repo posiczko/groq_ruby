@@ -20,4 +20,4 @@ response = File.open(audio_path, "rb") do |file|
   )
 end
 
-puts response.text
+puts(response.text)

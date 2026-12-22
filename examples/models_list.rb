@@ -12,5 +12,5 @@ client = GroqRuby::Client.new
 response = client.models.list
 
 response.data.each do |model|
-  puts "%-50s owned_by=%-15s context=%s" % [model.id, model.owned_by, model.context_window]
+  puts("%-50s owned_by=%-15s context=%s" % [model.id, model.owned_by, model.context_window])
 end

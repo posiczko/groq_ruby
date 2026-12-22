@@ -67,12 +67,13 @@ module GroqRuby
 
     def encode_part(part)
       header = "--#{@boundary}\r\n"
-      header << if part.file?
-        %(Content-Disposition: form-data; name="#{part.name}"; filename="#{part.filename}"\r\n) +
-          "Content-Type: #{part.content_type}\r\n\r\n"
-      else
-        %(Content-Disposition: form-data; name="#{part.name}"\r\n\r\n)
-      end
+      header <<
+        if part.file?
+          "Content-Disposition: form-data; name=\"#{part.name}\"; filename=\"#{part.filename}\"\r\n" +
+            "Content-Type: #{part.content_type}\r\n\r\n"
+        else
+          "Content-Disposition: form-data; name=\"#{part.name}\"\r\n\r\n"
+        end
       header << read_value(part.value)
       header << "\r\n"
     end

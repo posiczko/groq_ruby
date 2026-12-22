@@ -27,8 +27,14 @@ module GroqRuby
     # @param default_headers [Hash{String => String}, nil] extra headers for
     #   every request; merged over those in `GROQ_CUSTOM_HEADERS`
     # @raise [ConfigurationError] if no api_key is found
-    def initialize(api_key: nil, base_url: nil, open_timeout: nil, read_timeout: nil, user_agent: nil,
-      default_headers: nil)
+    def initialize(
+      api_key: nil,
+      base_url: nil,
+      open_timeout: nil,
+      read_timeout: nil,
+      user_agent: nil,
+      default_headers: nil
+    )
       @configuration = Configuration.from_env(
         api_key: api_key,
         base_url: base_url,

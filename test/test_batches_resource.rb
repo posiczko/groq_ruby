@@ -17,13 +17,17 @@ class TestBatchesResource < Minitest::Test
 
   def test_create_returns_typed_batch
     stub_request(:post, "https://api.groq.test/openai/v1/batches")
-      .with(body: '{"input_file_id":"file_1","endpoint":"/openai/v1/chat/completions","completion_window":"24h"}')
+      .with(
+        body: "{\"input_file_id\":\"file_1\",\"endpoint\":\"/openai/v1/chat/completions\",\"completion_window\":\"24h\"}"
+      )
       .to_return(status: 200, body: JSON.generate(BATCH_BODY), headers: {"Content-Type" => "application/json"})
 
-    response = @client.batches.create(input_file_id: "file_1", endpoint: "/openai/v1/chat/completions", completion_window: "24h")
+    response = @client
+      .batches
+      .create(input_file_id: "file_1", endpoint: "/openai/v1/chat/completions", completion_window: "24h")
 
-    assert_kind_of GroqRuby::Models::Batch, response
-    assert_equal "batch_1", response.id
+    assert_kind_of(GroqRuby::Models::Batch, response)
+    assert_equal("batch_1", response.id)
   end
 
   def test_retrieve_returns_typed_batch
@@ -32,7 +36,7 @@ class TestBatchesResource < Minitest::Test
 
     response = @client.batches.retrieve("batch_1")
 
-    assert_kind_of GroqRuby::Models::Batch, response
+    assert_kind_of(GroqRuby::Models::Batch, response)
   end
 
   def test_cancel_posts_and_returns_typed_batch
@@ -41,6 +45,6 @@ class TestBatchesResource < Minitest::Test
 
     response = @client.batches.cancel("batch_1")
 
-    assert_kind_of GroqRuby::Models::Batch, response
+    assert_kind_of(GroqRuby::Models::Batch, response)
   end
 end

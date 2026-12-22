@@ -17,13 +17,13 @@ batch = client.batches.create(
   endpoint: "/v1/chat/completions",
   completion_window: "24h"
 )
-puts "submitted batch id=#{batch.id} status=#{batch.status}"
+puts("submitted batch id=#{batch.id} status=#{batch.status}")
 
 terminal = %w[completed failed cancelled expired].freeze
 
 loop do
   current = client.batches.retrieve(batch.id)
-  puts "status=#{current.status}"
+  puts("status=#{current.status}")
   break if terminal.include?(current.status)
-  sleep 5
+  sleep(5)
 end

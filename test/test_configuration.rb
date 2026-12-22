@@ -4,14 +4,14 @@ class TestConfiguration < Minitest::Test
   def test_explicit_api_key_is_kept
     config = GroqRuby::Configuration.from_env(api_key: "explicit-key")
 
-    assert_equal "explicit-key", config.api_key
+    assert_equal("explicit-key", config.api_key)
   end
 
   def test_api_key_falls_back_to_env
     ENV["GROQ_API_KEY"] = "env-key"
     config = GroqRuby::Configuration.from_env
 
-    assert_equal "env-key", config.api_key
+    assert_equal("env-key", config.api_key)
   ensure
     ENV.delete("GROQ_API_KEY")
   end
@@ -25,28 +25,28 @@ class TestConfiguration < Minitest::Test
   def test_default_base_url
     config = GroqRuby::Configuration.from_env(api_key: "k")
 
-    assert_equal "https://api.groq.com", config.base_url
+    assert_equal("https://api.groq.com", config.base_url)
   end
 
   def test_default_headers_contain_bearer_and_user_agent
     config = GroqRuby::Configuration.from_env(api_key: "secret")
 
     headers = config.default_headers
-    assert_equal "Bearer secret", headers["Authorization"]
+    assert_equal("Bearer secret", headers["Authorization"])
     assert_match(/groq_ruby/, headers["User-Agent"])
-    assert_equal "application/json", headers["Accept"]
+    assert_equal("application/json", headers["Accept"])
   end
 
   def test_custom_headers_are_empty_by_default
     config = GroqRuby::Configuration.from_env(api_key: "k")
 
-    assert_empty config.custom_headers
+    assert_empty(config.custom_headers)
   end
 
   def test_explicit_default_headers_are_sent
     config = GroqRuby::Configuration.from_env(api_key: "k", default_headers: {"X-Tenant" => "acme"})
 
-    assert_equal "acme", config.default_headers["X-Tenant"]
+    assert_equal("acme", config.default_headers["X-Tenant"])
   end
 
   def test_custom_headers_are_parsed_from_env
@@ -75,7 +75,7 @@ class TestConfiguration < Minitest::Test
 
     headers["X-Tenant"] = "changed"
 
-    assert_equal "acme", config.custom_headers["X-Tenant"]
-    assert_predicate config.custom_headers, :frozen?
+    assert_equal("acme", config.custom_headers["X-Tenant"])
+    assert_predicate(config.custom_headers, :frozen?)
   end
 end

@@ -113,7 +113,7 @@ module GroqRuby
       def read_resource(uri, server: nil)
         candidates = @resource_index.values.select { |e| e[:resource].uri == uri }
         candidates = candidates.select { |e| e[:server_name] == server } if server
-        entry = candidates.first or raise UnknownToolError, "no MCP resource for uri #{uri.inspect}"
+        entry = candidates.first or raise(UnknownToolError, "no MCP resource for uri #{uri.inspect}")
         entry[:client].resources_read(uri)
       end
 
@@ -125,7 +125,8 @@ module GroqRuby
       # @return [Hash] the server's `prompts/get` result (`messages` array)
       # @raise [UnknownToolError] if the prompt isn't known
       def get_prompt(namespaced_name, arguments = {})
-        entry = @prompt_index[namespaced_name] or raise UnknownToolError, "no MCP prompt named #{namespaced_name.inspect}"
+        entry = @prompt_index[namespaced_name] or
+          raise(UnknownToolError, "no MCP prompt named #{namespaced_name.inspect}")
         entry[:client].prompts_get(entry[:prompt].name, arguments)
       end
 
@@ -159,7 +160,11 @@ module GroqRuby
         @clients.each_with_object({}) do |client, acc|
           server_name = name_for(client)
           prompts_for(client).each do |prompt|
-            acc["#{server_name}#{NAME_SEPARATOR}#{prompt.name}"] = {client: client, prompt: prompt, server_name: server_name}
+            acc["#{server_name}#{NAME_SEPARATOR}#{prompt.name}"] = {
+              client: client,
+              prompt: prompt,
+              server_name: server_name
+            }
           end
         end
       end
@@ -211,7 +216,7 @@ module GroqRuby
       end
 
       def dispatch_tool_call(namespaced_name, parsed_args)
-        entry = @tool_index[namespaced_name] or raise UnknownToolError, "no MCP tool named #{namespaced_name.inspect}"
+        entry = @tool_index[namespaced_name] or raise(UnknownToolError, "no MCP tool named #{namespaced_name.inspect}")
         entry[:client].tools_call(name: entry[:tool].name, arguments: parsed_args)
       end
 

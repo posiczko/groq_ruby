@@ -9,9 +9,9 @@ class TestMultipart < Minitest::Test
     )
 
     body = multipart.body
-    assert_includes body, "--BOUND\r\n"
-    assert_includes body, %(Content-Disposition: form-data; name="model"\r\n\r\nwhisper-large-v3\r\n)
-    assert body.end_with?("--BOUND--\r\n")
+    assert_includes(body, "--BOUND\r\n")
+    assert_includes(body, "Content-Disposition: form-data; name=\"model\"\r\n\r\nwhisper-large-v3\r\n")
+    assert(body.end_with?("--BOUND--\r\n"))
   end
 
   def test_file_part_includes_filename_and_content_type
@@ -22,14 +22,14 @@ class TestMultipart < Minitest::Test
     )
 
     body = multipart.body
-    assert_includes body, %(Content-Disposition: form-data; name="file"; filename="audio.mp3"\r\n)
-    assert_includes body, "Content-Type: audio/mpeg\r\n"
-    assert_includes body, "audio bytes"
+    assert_includes(body, "Content-Disposition: form-data; name=\"file\"; filename=\"audio.mp3\"\r\n")
+    assert_includes(body, "Content-Type: audio/mpeg\r\n")
+    assert_includes(body, "audio bytes")
   end
 
   def test_content_type_includes_boundary
     multipart = GroqRuby::Multipart.new([], boundary: "abc123")
 
-    assert_equal "multipart/form-data; boundary=abc123", multipart.content_type
+    assert_equal("multipart/form-data; boundary=abc123", multipart.content_type)
   end
 end

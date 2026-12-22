@@ -17,11 +17,11 @@ begin
     messages: [{role: "user", content: "Hi"}]
   )
 rescue GroqRuby::AuthenticationError => e
-  warn "auth failed (status #{e.status}): #{e.message}"
+  warn("auth failed (status #{e.status}): #{e.message}")
 rescue GroqRuby::RateLimitError => e
-  warn "rate limited: #{e.message}"
+  warn("rate limited: #{e.message}")
 rescue GroqRuby::APIStatusError => e
-  warn "status #{e.status}: #{e.message}"
+  warn("status #{e.status}: #{e.message}")
 rescue GroqRuby::APIConnectionError => e
-  warn "network: #{e.message}"
+  warn("network: #{e.message}")
 end

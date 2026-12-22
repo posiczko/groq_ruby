@@ -512,14 +512,19 @@ The python SDK has a few features that aren't in `groq_ruby` v1:
 ## Development
 
 ```sh
+brew install rubyfmt prek              # formatter + pre-commit hook runner
 bin/setup                              # install deps
+prek install                           # enable the pre-commit hooks
 bundle exec rake                       # tests + lint + RBS validate
+bundle exec rake lint:all:autocorrect  # format with rubyfmt
 bundle exec rake test                  # tests only
 bundle exec rake test TESTOPTS="--name=/pattern/"   # subset
 bin/console                            # IRB with the gem preloaded
 ```
 
 Tests use Minitest + WebMock; no test makes real network calls.
+
+The pre-commit hooks run gitleaks, bundler-audit and `rubyfmt --check`.
 
 ## Attribution
 

@@ -9,7 +9,7 @@ module GroqRuby
       # and the `protocolVersion` field in `initialize`).
       #
       # Class name underscores deliberately mirror the wire format.
-      class V2025_11_25 # rubocop:disable Naming/ClassAndModuleCamelCase
+      class V2025_11_25
         VERSION = "2025-11-25".freeze
 
         # @return [String] the protocol version this object speaks

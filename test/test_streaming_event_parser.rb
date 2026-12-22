@@ -8,7 +8,7 @@ class TestStreamingEventParser < Minitest::Test
     parser.feed("data: hello\n\ndata: world") { |_e, data, _i, _r| captured << data }
     parser.feed("\n\n") { |_e, data, _i, _r| captured << data }
 
-    assert_equal ["hello", "world"], captured
+    assert_equal(["hello", "world"], captured)
   end
 
   def test_handles_event_field
@@ -17,6 +17,6 @@ class TestStreamingEventParser < Minitest::Test
 
     parser.feed("event: ping\ndata: \"keepalive\"\n\n") { |event, data, _i, _r| captured << [event, data] }
 
-    assert_equal [["ping", '"keepalive"']], captured
+    assert_equal([["ping", "\"keepalive\""]], captured)
   end
 end

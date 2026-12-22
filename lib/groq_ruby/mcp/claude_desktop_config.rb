@@ -53,7 +53,7 @@ module GroqRuby
 
       def self.build_server_config(name, entry)
         command = entry["command"] || entry[:command] or
-          raise ConfigurationError, "MCP server #{name.inspect}: missing 'command'"
+          raise(ConfigurationError, "MCP server #{name.inspect}: missing 'command'")
         raw_args = Array(entry["args"] || entry[:args])
         raw_env = (entry["env"] || entry[:env] || {}).transform_keys(&:to_s)
 
@@ -68,8 +68,12 @@ module GroqRuby
       def self.expand_vars(value, server_env, server:)
         value.to_s.gsub(VAR_PATTERN) do
           var = Regexp.last_match(1)
-          server_env[var] || ENV[var] ||
-            raise(ConfigurationError, "MCP server #{server.inspect}: unresolved ${#{var}} (not in env block or process ENV)")
+          server_env[var] ||
+            ENV[var] ||
+            raise(
+              ConfigurationError,
+              "MCP server #{server.inspect}: unresolved ${#{var}} (not in env block or process ENV)"
+            )
         end
       end
 

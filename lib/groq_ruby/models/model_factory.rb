@@ -24,6 +24,7 @@ module GroqRuby
           raw = hash[name.to_s] || hash[name]
           acc[name] = coercions.key?(name) ? coercions[name].call(raw) : raw
         end
+
         new(**attrs)
       end
     end

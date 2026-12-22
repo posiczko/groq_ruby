@@ -8,28 +8,32 @@ class TestTransport < Minitest::Test
 
   def test_buffered_request_returns_decoded_json
     stub_request(:post, "https://api.groq.test/openai/v1/echo")
-      .with(headers: {"Authorization" => "Bearer test-key"}, body: '{"hello":"world"}')
-      .to_return(status: 200, body: '{"ok":true}', headers: {"Content-Type" => "application/json"})
+      .with(headers: {"Authorization" => "Bearer test-key"}, body: "{\"hello\":\"world\"}")
+      .to_return(status: 200, body: "{\"ok\":true}", headers: {"Content-Type" => "application/json"})
 
     request = GroqRuby::Request.new(method: :post, path: "/openai/v1/echo", body: {hello: "world"})
 
     result = @transport.call(request)
 
-    assert result.success?
+    assert(result.success?)
     assert_equal({"ok" => true}, result.value!.body)
   end
 
   def test_4xx_returns_failure_with_mapped_error
     stub_request(:post, "https://api.groq.test/openai/v1/anything")
-      .to_return(status: 401, body: '{"error":{"message":"bad key"}}', headers: {"Content-Type" => "application/json"})
+      .to_return(
+        status: 401,
+        body: "{\"error\":{\"message\":\"bad key\"}}",
+        headers: {"Content-Type" => "application/json"}
+      )
 
     request = GroqRuby::Request.new(method: :post, path: "/openai/v1/anything", body: {})
 
     result = @transport.call(request)
 
-    assert result.failure?
-    assert_kind_of GroqRuby::AuthenticationError, result.failure
-    assert_equal "bad key", result.failure.message
+    assert(result.failure?)
+    assert_kind_of(GroqRuby::AuthenticationError, result.failure)
+    assert_equal("bad key", result.failure.message)
   end
 
   def test_timeout_is_translated
@@ -39,8 +43,8 @@ class TestTransport < Minitest::Test
 
     result = @transport.call(request)
 
-    assert result.failure?
-    assert_kind_of GroqRuby::APITimeoutError, result.failure
+    assert(result.failure?)
+    assert_kind_of(GroqRuby::APITimeoutError, result.failure)
   end
 
   def test_binary_accept_returns_raw_body
@@ -50,8 +54,8 @@ class TestTransport < Minitest::Test
 
     result = @transport.call(request, accept: :binary)
 
-    assert result.success?
-    assert_equal "\x00\x01\x02\x03", result.value!.body
+    assert(result.success?)
+    assert_equal("\x00\x01\x02\x03", result.value!.body)
   end
 
   def test_query_string_is_appended
@@ -61,7 +65,7 @@ class TestTransport < Minitest::Test
 
     @transport.call(request)
 
-    assert_requested :get, "https://api.groq.test/list?after=1&limit=10"
+    assert_requested(:get, "https://api.groq.test/list?after=1&limit=10")
   end
 
   def test_custom_headers_are_sent_and_override_built_in_headers
@@ -70,11 +74,14 @@ class TestTransport < Minitest::Test
       base_url: "https://api.groq.test",
       default_headers: {"X-Tenant" => "acme", "authorization" => "Bearer proxy-token"}
     )
-    stub_request(:get, "https://api.groq.test/openai/v1/models").to_return(status: 200, body: '{"data":[]}')
+    stub_request(:get, "https://api.groq.test/openai/v1/models").to_return(status: 200, body: "{\"data\":[]}")
 
     client.models.list
 
-    assert_requested :get, "https://api.groq.test/openai/v1/models",
+    assert_requested(
+      :get,
+      "https://api.groq.test/openai/v1/models",
       headers: {"X-Tenant" => "acme", "Authorization" => "Bearer proxy-token"}
+    )
   end
 end

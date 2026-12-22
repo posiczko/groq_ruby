@@ -20,11 +20,18 @@ module GroqRuby
       # @raise [ParameterError] when `purpose` is not `"batch"`.
       def create(file:, filename:, purpose:)
         validate!(CREATE_SCHEMA, {purpose: purpose})
-        multipart = Multipart.new([
-          Multipart::Part.text("purpose", purpose),
-          Multipart::Part.file("file", io: file, filename: filename, content_type: "application/jsonl")
-        ])
-        request = Request.new(method: :post, path: BASE_PATH, body: multipart.body, content_type: multipart.content_type)
+        multipart = Multipart.new(
+          [
+            Multipart::Part.text("purpose", purpose),
+            Multipart::Part.file("file", io: file, filename: filename, content_type: "application/jsonl")
+          ]
+        )
+        request = Request.new(
+          method: :post,
+          path: BASE_PATH,
+          body: multipart.body,
+          content_type: multipart.content_type
+        )
         GroqRuby::Models::FileObject.from_hash(perform(request))
       end
 

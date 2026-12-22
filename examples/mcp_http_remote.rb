@@ -33,15 +33,15 @@ config = GroqRuby::MCP::HttpServerConfig.new(
 mcp = GroqRuby::MCP::Client.connect(config)
 
 begin
-  puts "Connected to: #{mcp.server_name} #{mcp.server_version}"
-  puts "Protocol:     #{mcp.protocol.version}"
-  puts "Capabilities: #{mcp.server_capabilities.keys.join(", ")}"
+  puts("Connected to: #{mcp.server_name} #{mcp.server_version}")
+  puts("Protocol:     #{mcp.protocol.version}")
+  puts("Capabilities: #{mcp.server_capabilities.keys.join(", ")}")
   puts
 
   tools = mcp.tools_list
-  puts "Tools (#{tools.size}):"
-  tools.first(10).each { |t| puts "  - #{t.name}: #{t.description}" }
-  puts "  ..." if tools.size > 10
+  puts("Tools (#{tools.size}):")
+  tools.first(10).each { |t| puts("  - #{t.name}: #{t.description}") }
+  puts("  ...") if tools.size > 10
 ensure
   mcp.stop
 end

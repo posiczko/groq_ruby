@@ -4,7 +4,7 @@ module GroqRuby
     class ModelList < Data.define(:data, :object)
       extend ModelFactory
 
-      coerce :data, with: ->(arr) { Array(arr).map { |h| Model.from_hash(h) } }
+      coerce :data, with: -> (arr) { Array(arr).map { |h| Model.from_hash(h) } }
     end
   end
 end

@@ -57,7 +57,12 @@ module GroqRuby
         # @param protocol_version [String]
         # @param open_timeout [Numeric]
         # @param read_timeout [Numeric]
-        def initialize(config, protocol_version:, open_timeout: DEFAULT_OPEN_TIMEOUT, read_timeout: DEFAULT_READ_TIMEOUT)
+        def initialize(
+          config,
+          protocol_version:,
+          open_timeout: DEFAULT_OPEN_TIMEOUT,
+          read_timeout: DEFAULT_READ_TIMEOUT
+        )
           @config = config
           @protocol_version = protocol_version
           @open_timeout = open_timeout
@@ -108,6 +113,7 @@ module GroqRuby
               handle_response(resp, message)
             end
           end
+
         rescue => e
           surface_request_failure(message, e)
         end
@@ -135,6 +141,7 @@ module GroqRuby
             req.body = body
             req["Content-Type"] = "application/json"
           end
+
           req
         end
 
@@ -144,6 +151,7 @@ module GroqRuby
           if (sid = current_session_id)
             req["Mcp-Session-Id"] = sid
           end
+
           @config.headers.each { |k, v| req[k] = v }
         end
 
@@ -160,9 +168,15 @@ module GroqRuby
         def handle_response(resp, request_message)
           status = resp.code.to_i
           case status
-          when 200 then dispatch_body(resp)
-          when 202 then nil
-          else surface_request_failure(request_message, TransportError.new("HTTP #{status} from MCP server #{@config.name.inspect}"))
+          when 200
+            dispatch_body(resp)
+          when 202
+            nil
+          else
+            surface_request_failure(
+              request_message,
+              TransportError.new("HTTP #{status} from MCP server #{@config.name.inspect}")
+            )
           end
         end
 
@@ -209,11 +223,13 @@ module GroqRuby
         def surface_request_failure(request_message, error)
           id = request_message[:id] || request_message["id"]
           return unless id && @on_message
-          @on_message.call({
-            "jsonrpc" => "2.0",
-            "id" => id,
-            "error" => {"code" => -32000, "message" => error.message}
-          })
+          @on_message.call(
+            {
+              "jsonrpc" => "2.0",
+              "id" => id,
+              "error" => {"code" => -32000, "message" => error.message}
+            }
+          )
         end
       end
     end

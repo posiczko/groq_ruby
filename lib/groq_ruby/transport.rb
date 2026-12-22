@@ -56,6 +56,7 @@ module GroqRuby
             outcome = stream_response(raw, &on_chunk)
           end
         end
+
         outcome
       end
     end
@@ -147,10 +148,14 @@ module GroqRuby
 
     def net_http_class(method)
       case method
-      when :get then Net::HTTP::Get
-      when :post then Net::HTTP::Post
-      when :delete then Net::HTTP::Delete
-      else raise ArgumentError, "unsupported HTTP method: #{method.inspect}"
+      when :get
+        Net::HTTP::Get
+      when :post
+        Net::HTTP::Post
+      when :delete
+        Net::HTTP::Delete
+      else
+        raise ArgumentError, "unsupported HTTP method: #{method.inspect}"
       end
     end
 

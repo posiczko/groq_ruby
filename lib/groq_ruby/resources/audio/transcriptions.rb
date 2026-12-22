@@ -39,7 +39,16 @@ module GroqRuby
         def build_multipart(file:, filename:, url:, body:)
           parts = body.flat_map { |name, value| text_parts(name, value) }
           parts << Multipart::Part.text("url", url) if url
-          parts << Multipart::Part.file("file", io: file, filename: filename || "audio", content_type: "application/octet-stream") if file
+          if file
+            parts <<
+              Multipart::Part.file(
+                "file",
+                io: file,
+                filename: filename || "audio",
+                content_type: "application/octet-stream"
+              )
+          end
+
           Multipart.new(parts)
         end
 
