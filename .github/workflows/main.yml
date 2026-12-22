@@ -3,7 +3,7 @@ name: Ruby
 on:
   push:
     branches:
-      - .invalid
+      - main
 
   pull_request:
 
@@ -17,7 +17,7 @@ jobs:
     strategy:
       matrix:
         ruby:
-          - '4.0.3'
+          - '4.0.10'
 
     steps:
       - uses: actions/checkout@v6
@@ -29,10 +29,12 @@ jobs:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
       # Homebrew ships on the runner but isn't on PATH; it keeps CI on the same
-      # rubyfmt that developers install locally.
+      # rubyfmt that developers install locally. Only rubyfmt is linked, so no
+      # other Homebrew tool can shadow the Ruby set up above.
       - name: Install rubyfmt
         run: |
           /home/linuxbrew/.linuxbrew/bin/brew install rubyfmt
-          echo "/home/linuxbrew/.linuxbrew/bin" >> "$GITHUB_PATH"
+          sudo ln -s /home/linuxbrew/.linuxbrew/bin/rubyfmt /usr/local/bin/rubyfmt
+          rubyfmt --version
       - name: Run the default task
         run: bundle exec rake

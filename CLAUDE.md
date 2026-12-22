@@ -99,7 +99,7 @@ explicit discussion:
 - Prefer `git mv` when reorganising files so history is preserved.
 - Bump `GroqRuby::VERSION` in `lib/groq_ruby/version.rb` for releases; the gemspec reads it via `require_relative`.
 - Steep is intentionally **not** part of the default rake. Steep 2.0 crashes on `Data.define do ... end` blocks (upstream). RBS validate is enough for v1.
-- CI (`.github/workflows/main.yml`) currently has a placeholder branch (`.invalid`) and a non-existent Ruby version (`'4.0.3'`) in the matrix — pre-existing scaffolding issue, fix when wiring CI for real.
+- CI (`.github/workflows/main.yml`) runs `bundle exec rake` on pull requests and pushes to `main`.
 
 ## When extending the gem
 
