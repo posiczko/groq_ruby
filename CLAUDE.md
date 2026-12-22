@@ -89,7 +89,7 @@ explicit discussion:
 - `bundle exec rake test TESTOPTS="--name=/pattern/"` — subset.
 - `bundle exec rake lint` / `lint:all:autocorrect` — rubyfmt check / autofix.
 - `bundle exec rake types:validate` — `rbs validate` against `sig/`.
-- `bundle exec rake gem:build` / `install` / `release` — gem packaging (release is maintainer-only).
+- `bundle exec rake gem:build` / `install` / `release` — gem packaging (release is maintainer-only; it runs the default checks, then tags `vX.Y.Z`, pushes and publishes — don't create the tag by hand, or the push is skipped).
 
 ## Conventions
 

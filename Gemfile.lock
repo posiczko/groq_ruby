@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    groq_ruby (0.2.0)
+    groq_ruby (0.3.0)
       dry-monads (~> 1.6)
       dry-schema (~> 1.13)
       event_stream_parser (~> 1.0)
@@ -205,7 +205,7 @@ CHECKSUMS
   erb (6.1.0) sha256=23b3069b7da84f36519eb4a18f40bb8e79b98efa9afacdaaf19e39eff350037b
   etcher (4.6.0) sha256=a99cd751468fac664383666901c0944f0b36ead8ca7bc2b742731ecccade921b
   event_stream_parser (1.0.2) sha256=af01b164162ea44eda56d17762cd03286d84ebfc445a2ffe79b02c9917caa771
-  groq_ruby (0.2.0)
+  groq_ruby (0.3.0)
   hashdiff (2.0.1) sha256=3c87c4ab7991b7481de66616081821f4785246c49bc3e40e7aed014e041cf55d
   infusible (5.5.0) sha256=c6296c4e856e9a56edfc9df593816671e57bed506647fd07476b74f8f3848aa5
   io-console (0.9.6) sha256=1df4aee1622ab6666cd0a5ae5ad9ccc77bddd32d6c3a325fa452011ef1e4b9c1

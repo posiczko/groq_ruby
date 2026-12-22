@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0]
+
 Ports the API-facing changes from `groq-python` 1.3.0 through 1.7.0.
 
 ### Added
@@ -34,6 +36,15 @@ Ports the API-facing changes from `groq-python` 1.3.0 through 1.7.0.
   empty chunk.
 - `audio.transcriptions.create` sends `timestamp_granularities` as
   repeated `timestamp_granularities[]` fields.
+
+### Development
+
+- Replaced rubocop and standard with `rubyfmt`, and reformatted the code
+  base. No change in behaviour.
+- Added pre-commit hooks: gitleaks, bundler-audit and `rubyfmt --check`.
+- `bundle exec rake` now reaches RBS validation; the old lint task ended
+  the run before it.
+- `rake gem:release` runs all checks before tagging and publishing.
 
 ## [0.2.0]
 

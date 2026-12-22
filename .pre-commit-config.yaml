@@ -1,0 +1,30 @@
+repos:
+  # Reads .gitleaks.toml.
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+        stages: [pre-commit]
+
+  - repo: local
+    hooks:
+      # Runs on every commit, not just Gemfile.lock changes, so new advisories
+      # against unchanged gems block the commit too.
+      - id: security-audit
+        name: Security Audit
+        entry: bundle exec rake security:audit
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+
+      - id: rubyfmt
+        name: Rubyfmt
+        entry: rubyfmt --check
+        language: system
+        types_or: [ruby]
+        # rubyfmt only honors .rubyfmtignore when walking a directory, not when
+        # given explicit file paths (which prek passes), so exclude here too.
+        # .rake files are Ruby but rubyfmt does not format them reliably.
+        exclude: ^(bin|reference|vendor)/|\.rake$|(^|/)(Gemfile|Rakefile)$
+        stages: [pre-commit]

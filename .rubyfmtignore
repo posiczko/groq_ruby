@@ -1,0 +1,6 @@
+bin/
+reference/
+vendor/
+Gemfile
+Rakefile
+*.rake
