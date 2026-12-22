@@ -56,9 +56,13 @@ client = GroqRuby::Client.new(
   base_url: "https://api.groq.com",     # default: ENV["GROQ_BASE_URL"] || "https://api.groq.com"
   open_timeout: 10,                     # connect-phase timeout, seconds
   read_timeout: 60,                     # socket-read timeout, seconds
-  user_agent: "myapp/1.0"               # default: "groq_ruby/<version> (ruby; net-http)"
+  user_agent: "myapp/1.0",              # default: "groq_ruby/<version> (ruby; net-http)"
+  default_headers: {"X-Tenant" => "acme"} # merged over ENV["GROQ_CUSTOM_HEADERS"]
 )
 ```
+
+`GROQ_CUSTOM_HEADERS` holds one `Name: value` pair per line. Custom
+headers can replace the built-in ones, including `Authorization`.
 
 A `ConfigurationError` is raised at construction time if no API key can
 be found.
@@ -105,6 +109,9 @@ client.chat.completions.create(
 )
 # => GroqRuby::ParameterError: invalid parameters: {:temperature=>["must be less than or equal to 2.0"]}
 ```
+
+Unknown parameters are rejected the same way, so a typo such as
+`temprature:` raises instead of being ignored.
 
 ### Function (tool) calling
 
@@ -458,7 +465,7 @@ Hierarchy:
 | `GroqRuby::Error`                    | Base for everything in the gem                         |
 | `GroqRuby::ConfigurationError`       | Missing or invalid configuration                       |
 | `GroqRuby::ParameterError`           | Request params failed validation                       |
-| `GroqRuby::APIError`                 | Base for any failure talking to the API                |
+| `GroqRuby::APIError`                 | Base for any API failure; raised for mid-stream errors |
 | `GroqRuby::APIConnectionError`       | Network failure before a response                      |
 | `GroqRuby::APITimeoutError`          | Connection or read timeout                             |
 | `GroqRuby::APIStatusError`           | 4xx/5xx response (carries `status`, `headers`, `body`) |

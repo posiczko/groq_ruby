@@ -24,7 +24,8 @@ explicit discussion:
 
 - **No global state, no `GroqRuby.configure`.** Configuration is
   per-`Client` instance. Multi-tenant code holds multiple clients.
-  Constructor reads `GROQ_API_KEY` / `GROQ_BASE_URL` from env as a
+  Constructor reads `GROQ_API_KEY` / `GROQ_BASE_URL` /
+  `GROQ_CUSTOM_HEADERS` from env as a
   default — that's it.
 - **`Net::HTTP` only.** No Faraday/HTTParty/http.rb dependency. Single
   shared `GroqRuby::Transport` instance per client. Resources never

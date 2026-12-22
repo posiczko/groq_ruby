@@ -37,10 +37,20 @@ module GroqRuby
         private
 
         def build_multipart(file:, filename:, url:, body:)
-          parts = body.map { |k, v| Multipart::Part.text(k.to_s, v) }
+          parts = body.flat_map { |name, value| text_parts(name, value) }
           parts << Multipart::Part.text("url", url) if url
           parts << Multipart::Part.file("file", io: file, filename: filename || "audio", content_type: "application/octet-stream") if file
           Multipart.new(parts)
+        end
+
+        # Arrays become one `name[]` field per element, the encoding the API
+        # expects for `timestamp_granularities`.
+        def text_parts(name, value)
+          if value.is_a?(Array)
+            value.map { |element| Multipart::Part.text("#{name}[]", element) }
+          else
+            [Multipart::Part.text(name.to_s, value)]
+          end
         end
       end
     end

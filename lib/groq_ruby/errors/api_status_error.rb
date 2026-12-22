@@ -5,8 +5,6 @@ module GroqRuby
     attr_reader :status
     # @return [Hash{String => String}] response headers
     attr_reader :headers
-    # @return [Hash, String, nil] decoded JSON body or raw String
-    attr_reader :body
 
     # @param message [String]
     # @param status [Integer]
@@ -16,8 +14,7 @@ module GroqRuby
     def initialize(message, status:, headers: {}, body: nil, request: nil)
       @status = status
       @headers = headers
-      @body = body
-      super(message, request: request)
+      super(message, request: request, body: body)
     end
   end
 end

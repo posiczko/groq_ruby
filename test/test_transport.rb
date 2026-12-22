@@ -63,4 +63,18 @@ class TestTransport < Minitest::Test
 
     assert_requested :get, "https://api.groq.test/list?after=1&limit=10"
   end
+
+  def test_custom_headers_are_sent_and_override_built_in_headers
+    client = GroqRuby::Client.new(
+      api_key: "k",
+      base_url: "https://api.groq.test",
+      default_headers: {"X-Tenant" => "acme", "authorization" => "Bearer proxy-token"}
+    )
+    stub_request(:get, "https://api.groq.test/openai/v1/models").to_return(status: 200, body: '{"data":[]}')
+
+    client.models.list
+
+    assert_requested :get, "https://api.groq.test/openai/v1/models",
+      headers: {"X-Tenant" => "acme", "Authorization" => "Bearer proxy-token"}
+  end
 end

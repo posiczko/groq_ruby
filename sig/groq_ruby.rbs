@@ -16,7 +16,8 @@ module GroqRuby
 
   class APIError < Error
     attr_reader request: untyped
-    def initialize: (String message, ?request: untyped?) -> void
+    attr_reader body: untyped
+    def initialize: (String message, ?request: untyped?, ?body: untyped) -> void
   end
 
   class APIConnectionError < APIError
@@ -28,7 +29,6 @@ module GroqRuby
   class APIStatusError < APIError
     attr_reader status: Integer
     attr_reader headers: Hash[String, String]
-    attr_reader body: untyped
 
     def initialize: (
       String message,
@@ -74,7 +74,8 @@ module GroqRuby
       ?base_url: String?,
       ?open_timeout: (Float | Integer)?,
       ?read_timeout: (Float | Integer)?,
-      ?user_agent: String?
+      ?user_agent: String?,
+      ?default_headers: Hash[String, String]?
     ) -> void
 
     def chat: () -> untyped

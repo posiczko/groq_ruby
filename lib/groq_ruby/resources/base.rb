@@ -14,10 +14,20 @@ module GroqRuby
 
       # Run a dry-schema against caller params; raise {ParameterError} on
       # failure so callers get a single, well-typed error to rescue.
+      # dry-schema drops keys it doesn't know, so those are rejected here
+      # rather than silently left out of the request.
       def validate!(schema, params)
         result = schema.call(params)
-        raise ParameterError, result.errors.to_h if result.failure?
+        errors = result.errors.to_h.merge(unknown_param_errors(schema, params))
+        raise ParameterError, errors if errors.any?
         result.to_h
+      end
+
+      # Top-level keys only: nested hashes (messages, tools, ...) are passed
+      # through for the API to judge.
+      def unknown_param_errors(schema, params)
+        known = schema.key_map.map { |key| key.name.to_sym }
+        (params.keys - known).to_h { |name| [name, ["is not a supported parameter"]] }
       end
 
       # Send a buffered request and surface either the parsed body Hash or

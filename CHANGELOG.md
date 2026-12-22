@@ -6,6 +6,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Ports the API-facing changes from `groq-python` 1.3.0 through 1.7.0.
+
+### Added
+
+- `Client.new(default_headers:)` and the `GROQ_CUSTOM_HEADERS` env var
+  (newline-separated `Name: value` pairs) attach extra headers to every
+  request. Explicit headers win over the env var, and both can replace
+  the built-in headers.
+
+### Changed
+
+- `chat.completions.create` accepts `reasoning_effort: nil`, sent as
+  `null` to select the model default. Documented the values supported by
+  `qwen/qwen3.8-27b`.
+- `APIError` now carries `body`, previously only on `APIStatusError`.
+- **Breaking:** every `create` method raises `ParameterError` for unknown
+  parameters, which were previously ignored.
+
+### Fixed
+
+- `chat.completions.create` silently dropped `include_reasoning`,
+  `citation_options`, `documents`, `search_settings`, `compound_custom`,
+  `disable_tool_validation`, `store`, `include_domains`,
+  `exclude_domains`, `functions` and `function_call`. They are now sent.
+- Errors reported mid-stream raise `APIError` instead of yielding an
+  empty chunk.
+- `audio.transcriptions.create` sends `timestamp_granularities` as
+  repeated `timestamp_granularities[]` fields.
+
 ## [0.2.0]
 
 Adds HTTP-based MCP transport support and per-protocol-version selection,

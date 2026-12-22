@@ -21,6 +21,7 @@ module GroqRuby
       include Enumerable
 
       DONE_SENTINEL = "[DONE]".freeze
+      DEFAULT_ERROR_MESSAGE = "An error occurred during streaming".freeze
 
       # @param transport [Transport]
       # @param request [Request]
@@ -37,7 +38,8 @@ module GroqRuby
       # @yieldparam chunk [GroqRuby::Models::ChatCompletionChunk]
       # @return [Enumerator] when called without a block
       # @return [void] when called with a block
-      # @raise [APIError] subclass on non-2xx response or transport failure.
+      # @raise [APIError] subclass on non-2xx response or transport failure;
+      #   {APIError} itself when the API reports an error mid-stream.
       def each(&block)
         return enum_for(:each) unless block_given?
         parser = EventParser.new
@@ -51,7 +53,17 @@ module GroqRuby
 
       def forward_event(data, &block)
         return if data.nil? || data.empty? || data == DONE_SENTINEL
-        block.call(@chunk_model.from_hash(JSON.parse(data)))
+        payload = JSON.parse(data)
+        raise_stream_error(payload["error"]) if payload.is_a?(Hash) && payload["error"]
+        block.call(@chunk_model.from_hash(payload))
+      end
+
+      # The HTTP status is already 200 by the time a stream fails, so the
+      # failure arrives as an `{"error": ...}` event instead of a status.
+      def raise_stream_error(error)
+        message = error["message"] if error.is_a?(Hash)
+        message = DEFAULT_ERROR_MESSAGE unless message.is_a?(String) && !message.empty?
+        raise APIError.new(message, body: error)
       end
     end
   end

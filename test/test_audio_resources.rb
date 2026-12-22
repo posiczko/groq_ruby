@@ -36,6 +36,31 @@ class TestAudioResources < Minitest::Test
     assert_equal "hello world", response.text
   end
 
+  def test_transcription_sends_each_timestamp_granularity_as_its_own_field
+    stub_request(:post, "https://api.groq.test/openai/v1/audio/transcriptions")
+      .to_return(status: 200, body: '{"text":"hi"}')
+
+    @client.audio.transcriptions.create(
+      url: "https://example.test/audio.mp3",
+      model: "whisper-large-v3",
+      response_format: "verbose_json",
+      timestamp_granularities: %w[word segment]
+    )
+
+    assert_requested(:post, "https://api.groq.test/openai/v1/audio/transcriptions") do |request|
+      values = request.body.scan(/name="timestamp_granularities\[\]"\r\n\r\n(.*?)\r\n/).flatten
+      values == %w[word segment]
+    end
+  end
+
+  def test_transcription_rejects_unknown_param
+    error = assert_raises(GroqRuby::ParameterError) do
+      @client.audio.transcriptions.create(url: "https://example.test/a.mp3", model: "whisper-large-v3", langauge: "en")
+    end
+
+    assert_equal [:langauge], error.messages.keys
+  end
+
   def test_transcription_requires_file_or_url
     assert_raises(GroqRuby::ParameterError) do
       @client.audio.transcriptions.create(model: "whisper-large-v3")
